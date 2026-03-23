@@ -1,0 +1,6 @@
+# Netlify: 静的サイト（ビルドなし）
+# 公開ディレクトリ = リポジトリルート（画像 zukaisukiru-kasa2 も同梱される）
+
+[build]
+  publish = "."
+  command = ""

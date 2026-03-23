@@ -127,15 +127,17 @@
       overflow: hidden;
       flex-shrink: 0;
       background-repeat: no-repeat;
-      background-size: 600% 450%;
+      /* 4列×3行の等分スプライト: 1セル＝表示域に一致させる */
+      background-size: 400% 300%;
       background-color: #ffffff;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     }
     .img0 { background-image: url('../zukaisukiru-kasa2/image_0.png'); }
     .img1 { background-image: url('../zukaisukiru-kasa2/image_1.png'); }
-    .mirai-pos { background-position-y: 12%; }
-    .haru-pos { background-position-y: 50%; }
-    .sakura-pos { background-position-y: 88%; }
+    /* 円形アバター: 枠線回避の行微調整。ハル・さくらは calc で上方向に px オフセット */
+    .mirai-pos { background-position-y: 6%; }
+    .haru-pos { background-position-y: calc(47% - 14px); }
+    .sakura-pos { background-position-y: calc(94% - 24px); }
     .emo-happy { background-position-x: 0%; }
     .emo-angry { background-position-x: 33.333%; }
     .emo-sad { background-position-x: 66.666%; }

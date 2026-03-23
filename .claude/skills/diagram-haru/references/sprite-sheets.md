@@ -21,9 +21,13 @@
 
 | 行 | キャラ | クラス | `background-position-y` |
 |----|--------|--------|-------------------------|
-| 上 | みらいちゃん | `.mirai-pos` | `12%` |
-| 中央 | ハルちゃん | `.haru-pos` | `50%` |
-| 下 | さくら | `.sakura-pos` | `88%` |
+| 上 | みらいちゃん | `.mirai-pos` | `6%`（※） |
+| 中央 | ハルちゃん | `.haru-pos` | `calc(47% - 14px)`（※・円内でやや上） |
+| 下 | さくら | `.sakura-pos` | `calc(94% - 24px)`（※・猫の位置の微調整） |
+
+※ **理論値**は `0% / 50% / 100%`。**円形クリップ**ではマスの境界線が縁に乗りやすいので、`output/claude-agent.html` 同様に **キャラごとに数％** セル中央寄りへずらす。顔が切れる場合は 1〜2% ずつ `0/50/100` 側へ戻す。
+
+**ズレの原因（旧値 `12%` / `88%` と `600%×450%`）**: 等分グリッドでは `background-size: 400% 300%` とし、行の基準は **`0% / 50% / 100%`** が数学的に一致する。`600%×450%` は別用途のズーム用で、このアセットと組み合わせると顔が行から外れる。
 
 ---
 
@@ -73,7 +77,7 @@
   overflow: hidden;
   flex-shrink: 0;
   background-repeat: no-repeat;
-  background-size: 600% 450%;
+  background-size: 400% 300%;
   background-color: #ffffff;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
@@ -84,9 +88,9 @@
   background-image: url('../zukaisukiru-kasa2/image_1.png');
 }
 
-.mirai-pos { background-position-y: 12%; }
-.haru-pos { background-position-y: 50%; }
-.sakura-pos { background-position-y: 88%; }
+.mirai-pos { background-position-y: 6%; }
+.haru-pos { background-position-y: calc(47% - 14px); }
+.sakura-pos { background-position-y: calc(94% - 24px); }
 
 /* image_0：感情（列の意味は全キャラ共通） */
 .emo-happy { background-position-x: 0%; }
@@ -125,6 +129,6 @@
 
 | 現象 | 対処 |
 |------|------|
-| 顔が切れる | `background-size` の `600% 450%` を微調整。続けて `background-position-y` の `12% / 50% / 88%` を数%ずつ変える。 |
+| 顔が切れる | まず `400% 300%` と行の基準を確認。さくらは **`calc(94% - 24px)`** を基準に、切れるなら `24px` を **18〜20px** に下げる。 |
 | 列がずれる | 列は4等分前提。`33.333%` / `66.666%` を微調整。 |
 | 画像が表示されない | `url()` の相対パスを、HTMLファイルの保存場所から見直す。`output/` 配下なら `../zukaisukiru-kasa2/`。 |

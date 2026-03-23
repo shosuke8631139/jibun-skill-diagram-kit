@@ -115,6 +115,7 @@
     .toc a:hover { color: #0f172a; }
     @media (max-width: 1280px) { .toc { display: none; } }
 
+    /* 2048×2048 の 4列×3行 等分グリッド: 1マスを円内に収めるには background-size を 400% × 300%（旧 600%×450% はズレの主因） */
     .haru-avatar {
       width: 120px;
       height: 120px;
@@ -122,15 +123,19 @@
       overflow: hidden;
       flex-shrink: 0;
       background-repeat: no-repeat;
-      background-size: 600% 450%;
+      background-size: 400% 300%;
       background-color: #ffffff;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     }
+    /* Netlify 等: /output/claude-agent.html から見て ../ = サイトルートの zukaisukiru-kasa2 */
     .img0 { background-image: url('../zukaisukiru-kasa2/image_0.png'); }
     .img1 { background-image: url('../zukaisukiru-kasa2/image_1.png'); }
-    .mirai-pos { background-position-y: 12%; }
-    .haru-pos { background-position-y: 50%; }
-    .sakura-pos { background-position-y: 88%; }
+    /* 行境界の線が円周に乗りにくいよう、各キャラ行をセル中央付近へずらす（キャラ別に追加微調整） */
+    .mirai-pos { background-position-y: 6%; }
+    /* ハルちゃん: 円内でやや上寄せ */
+    .haru-pos { background-position-y: calc(47% - 14px); }
+    /* さくら（猫）: 行基準から少し上げつつ、全体はやや下寄せ（枠線回避と顔のバランス） */
+    .sakura-pos { background-position-y: calc(94% - 24px); }
     .emo-happy { background-position-x: 0%; }
     .emo-angry { background-position-x: 33.333%; }
     .emo-sad { background-position-x: 66.666%; }
