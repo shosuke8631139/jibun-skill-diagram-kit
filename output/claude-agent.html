@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claudeのエージェント機能を図解 - Haru パーソナル図解</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --header-gradient: linear-gradient(105deg, hsl(350, 70%, 45%), hsl(190, 85%, 38%));
+    }
+    body { font-family: 'Noto Sans JP', sans-serif; }
+    .header-gradient { background: var(--header-gradient); }
+    .section-card {
+      background: white;
+      border-radius: 1rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    .term-explain {
+      background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+      border-left: 4px solid #7c3aed;
+      padding: 1.5rem;
+      border-radius: 0.75rem;
+      margin: 1.5rem 0;
+    }
+    .char-bubble {
+      position: relative;
+      padding: 1.25rem 1.5rem;
+      border-radius: 1rem;
+      margin-left: 0.5rem;
+    }
+    .char-bubble::before {
+      content: '';
+      position: absolute;
+      left: -10px;
+      top: 18px;
+      border-width: 10px;
+      border-style: solid;
+    }
+    .bubble-haru {
+      background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+      border: 2px solid #fb7185;
+    }
+    .bubble-haru::before { border-color: transparent #fb7185 transparent transparent; }
+    .bubble-sakura {
+      background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+      border: 2px solid #ec4899;
+    }
+    .bubble-sakura::before { border-color: transparent #ec4899 transparent transparent; }
+    .bubble-mirai {
+      background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%);
+      border: 2px solid #06b6d4;
+    }
+    .bubble-mirai::before { border-color: transparent #06b6d4 transparent transparent; }
+    .big-picture {
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      border: 2px dashed #94a3b8;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .code-block {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 1.5rem;
+      border-radius: 0.75rem;
+      overflow-x: auto;
+      font-size: 0.875rem;
+      line-height: 1.7;
+    }
+    .badge-essential {
+      background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .badge-recommended {
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .badge-optional {
+      background: linear-gradient(135deg, #6b7280 0%, #9ca3af 100%);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .toc {
+      position: fixed;
+      right: 1.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: white;
+      padding: 1rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      max-height: 75vh;
+      overflow-y: auto;
+      z-index: 50;
+      font-size: 0.875rem;
+    }
+    .toc a { color: #475569; text-decoration: none; display: block; padding: 0.25rem 0; }
+    .toc a:hover { color: #0f172a; }
+    @media (max-width: 1280px) { .toc { display: none; } }
+
+    .haru-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      background-repeat: no-repeat;
+      background-size: 600% 450%;
+      background-color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .img0 { background-image: url('../zukaisukiru-kasa2/image_0.png'); }
+    .img1 { background-image: url('../zukaisukiru-kasa2/image_1.png'); }
+    .mirai-pos { background-position-y: 12%; }
+    .haru-pos { background-position-y: 50%; }
+    .sakura-pos { background-position-y: 88%; }
+    .emo-happy { background-position-x: 0%; }
+    .emo-angry { background-position-x: 33.333%; }
+    .emo-sad { background-position-x: 66.666%; }
+    .emo-surprise { background-position-x: 100%; }
+    .ctx1 { background-position-x: 0%; }
+    .ctx2 { background-position-x: 33.333%; }
+    .ctx3 { background-position-x: 66.666%; }
+    .ctx4 { background-position-x: 100%; }
+  </style>
+</head>
+<body class="bg-slate-50">
+  <nav class="toc" aria-label="目次">
+    <div class="font-bold text-slate-800 mb-2">目次</div>
+    <a href="#big-picture">全体像</a>
+    <a href="#three">まず3つ</a>
+    <a href="#terms">用語</a>
+    <a href="#loop">動きの流れ</a>
+    <a href="#tools">ツールと拡張</a>
+    <a href="#compare">従来との違い</a>
+    <a href="#business">自分のビジネスでは</a>
+    <a href="#summary">まとめ</a>
+  </nav>
+
+  <header class="header-gradient text-white py-8">
+    <div class="max-w-4xl mx-auto px-4">
+      <h1 class="text-3xl md:text-4xl font-bold">Claudeの「エージェント機能」を図解</h1>
+      <p class="mt-2 text-lg opacity-95">30秒で「仕組み・違い・自分の使い方」までつなげるメモ</p>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-8">
+
+    <!-- 導入会話 -->
+    <div class="flex items-start gap-4 mb-8">
+      <div class="haru-avatar img1 ctx3 sakura-pos" role="img" aria-label="さくら（不安）"></div>
+      <div class="char-bubble bubble-sakura flex-1">
+        <p class="text-lg">
+          <span class="font-bold text-pink-800">さくら:</span><br>
+          「エージェント」って聞くけど、ふつうのチャットと何が違うの？ 難しそう…。
+        </p>
+      </div>
+    </div>
+    <div class="flex items-start gap-4 mb-8">
+      <div class="haru-avatar img1 ctx1 mirai-pos" role="img" aria-label="みらいちゃん（説明）"></div>
+      <div class="char-bubble bubble-mirai flex-1">
+        <p class="text-lg">
+          <span class="font-bold text-cyan-800">みらいちゃん:</span><br>
+          まず「全体の写真」を見よう。エージェント的なClaudeは、<strong>あなたの目的に向けて、考えて・道具を使って・結果を見て、を何度も繰り返す</strong>動き方だよ。
+        </p>
+      </div>
+    </div>
+
+    <!-- 全体像 -->
+    <section class="section-card" id="big-picture">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 bg-slate-800 rounded-xl flex items-center justify-center">
+          <i data-lucide="map" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">全体像（まずここだけ）</h2>
+          <p class="text-slate-500">このあとの細かい話は、全部このループのどこかを説明しているだけ</p>
+        </div>
+      </div>
+      <div class="big-picture">
+        <div class="flex flex-col md:flex-row items-stretch justify-center gap-4 md:gap-2">
+          <div class="flex-1 bg-white rounded-xl p-4 border border-slate-200 text-center">
+            <i data-lucide="brain" class="w-8 h-8 text-violet-500 mx-auto mb-2"></i>
+            <div class="font-bold text-slate-800">1. 理解・計画</div>
+            <p class="text-sm text-slate-600 mt-1">やりたいことを分解し、次に何をするか決める</p>
+          </div>
+          <div class="hidden md:flex items-center text-slate-300"><i data-lucide="arrow-right" class="w-8 h-8"></i></div>
+          <div class="flex-1 bg-white rounded-xl p-4 border border-slate-200 text-center">
+            <i data-lucide="wrench" class="w-8 h-8 text-amber-500 mx-auto mb-2"></i>
+            <div class="font-bold text-slate-800">2. ツール実行</div>
+            <p class="text-sm text-slate-600 mt-1">検索・ファイル・コード・ブラウザなど、外の「道具」を使う</p>
+          </div>
+          <div class="hidden md:flex items-center text-slate-300"><i data-lucide="arrow-right" class="w-8 h-8"></i></div>
+          <div class="flex-1 bg-white rounded-xl p-4 border border-slate-200 text-center">
+            <i data-lucide="refresh-cw" class="w-8 h-8 text-blue-500 mx-auto mb-2"></i>
+            <div class="font-bold text-slate-800">3. 確認・次へ</div>
+            <p class="text-sm text-slate-600 mt-1">結果を見て、足りなければまた1に戻る</p>
+          </div>
+        </div>
+        <p class="text-center text-slate-600 mt-6 text-sm">
+          一言でいうと、<strong>「1回の返事で終わらず、目的まで自分で手順を進められるモード」</strong>に近い。
+        </p>
+      </div>
+    </section>
+
+    <!-- まず3つ -->
+    <section class="section-card" id="three">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 bg-gradient-to-br from-rose-500 to-pink-500 rounded-xl flex items-center justify-center">
+          <i data-lucide="star" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">まず押さえる3つ</h2>
+          <p class="text-slate-500">この図解だけ覚えるなら、ここ</p>
+        </div>
+      </div>
+      <div class="grid gap-4">
+        <div class="flex items-start gap-4 p-4 bg-gradient-to-r from-red-50 to-red-100 rounded-xl border-l-4 border-red-500">
+          <div class="w-10 h-10 bg-red-500 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">1</div>
+          <div>
+            <div class="flex items-center gap-2 mb-1 flex-wrap">
+              <span class="font-bold text-lg text-slate-800">ツールを使える</span>
+              <span class="badge-essential">必須</span>
+            </div>
+            <p class="text-slate-600">文章だけでなく、<strong>決まった道具</strong>（検索・ファイル操作・コード実行など）を呼び出せる。これが「エージェントっぽさ」の土台。</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 p-4 bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl border-l-4 border-blue-500">
+          <div class="w-10 h-10 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">2</div>
+          <div>
+            <div class="flex items-center gap-2 mb-1 flex-wrap">
+              <span class="font-bold text-lg text-slate-800">複数ステップで進む</span>
+              <span class="badge-recommended">核心</span>
+            </div>
+            <p class="text-slate-600">「一度に答えを出す」より、<strong>中間結果を見ながら次の一手を選ぶ</strong>。だから長い作業や、外の情報が要る作業に強い。</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 p-4 bg-gradient-to-r from-green-50 to-green-100 rounded-xl border-l-4 border-green-500">
+          <div class="w-10 h-10 bg-green-500 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">3</div>
+          <div>
+            <div class="flex items-center gap-2 mb-1 flex-wrap">
+              <span class="font-bold text-lg text-slate-800">能力を足せる（スキル・連携）</span>
+              <span class="badge-optional">拡張</span>
+            </div>
+            <p class="text-slate-600">用途に応じて<strong>スキル（手順の束）</strong>や<strong>MCPなどの外部連携</strong>を足すと、同じClaudeでも「専門の手が増える」。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 用語 -->
+    <section class="section-card" id="terms">
+      <div class="flex items-center gap-3 mb-4">
+        <i data-lucide="book-open" class="w-8 h-8 text-violet-600"></i>
+        <h2 class="text-2xl font-bold text-slate-800">やさしい言葉に変換</h2>
+      </div>
+      <div class="term-explain">
+        <div class="flex items-start gap-4">
+          <i data-lucide="lightbulb" class="w-8 h-8 text-violet-500 flex-shrink-0"></i>
+          <div>
+            <div class="text-xl font-bold text-violet-800">「エージェント」とは？</div>
+            <p class="text-lg mt-2 text-slate-700">
+              この図解では <span class="font-bold text-violet-700">「目的に向かって、自分で手順を進められるAIの動き方」</span> と呼ぶ。<br>
+              厳密な定義は製品・APIごとに違うが、<strong>ツール＋複数ステップ</strong>の組み合わせと覚えるとよい。
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="term-explain">
+        <div class="flex items-start gap-4">
+          <i data-lucide="lightbulb" class="w-8 h-8 text-violet-500 flex-shrink-0"></i>
+          <div>
+            <div class="text-xl font-bold text-violet-800">「ツール」とは？</div>
+            <p class="text-lg mt-2 text-slate-700">
+              AIが使える外部の<strong>道具の一覧</strong>（検索・ファイル読み書き・ターミナル・ブラウザ操作など）。<br>
+              <span class="font-bold">この図解では「道具」</span>と呼ぶ。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 本編：ループ -->
+    <section class="section-card" id="loop">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 bg-cyan-100 rounded-xl flex items-center justify-center">
+          <i data-lucide="repeat" class="w-6 h-6 text-cyan-700"></i>
+        </div>
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">中で何が起きているか</h2>
+          <p class="text-slate-500">ざっくり1サイクル</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-4 mb-6">
+        <div class="haru-avatar img1 ctx2 haru-pos" role="img" aria-label="ハルちゃん（実践）"></div>
+        <div class="char-bubble bubble-haru flex-1">
+          <p class="text-lg">
+            <span class="font-bold text-rose-800">ハルちゃん:</span><br>
+            わたしの仕事だと、「予約表を読んで→在庫を確認して→返信文案を作る」みたいに、<strong>手続きが続く仕事</strong>が多い。エージェント的な動きは、その<strong>自動で並べる力</strong>に近いイメージ。
+          </p>
+        </div>
+      </div>
+      <ol class="space-y-3 text-slate-700 list-decimal list-inside">
+        <li><strong>あなたの依頼</strong>を読む（目的・制約・成果物）</li>
+        <li><strong>次に使う道具</strong>を選ぶ（必要なら検索やファイル読み込み）</li>
+        <li><strong>道具の結果</strong>を受け取り、まだ足りなければまた2へ</li>
+        <li><strong>最終的な回答・ファイル・コード</strong>をまとめて返す</li>
+      </ol>
+      <p class="text-sm text-slate-500 mt-4">※ 利用する製品（Claudeアプリ、Claude Code、APIなど）で、使える道具と安全制限が違う。</p>
+    </section>
+
+    <!-- ツールと拡張 -->
+    <section class="section-card" id="tools">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center">
+          <i data-lucide="puzzle" class="w-6 h-6 text-amber-700"></i>
+        </div>
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">ツールと「拡張」</h2>
+          <p class="text-slate-500">用語は最小限。覚えるのは役割だけ</p>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+          <div class="flex items-center gap-2 mb-2">
+            <i data-lucide="hammer" class="w-5 h-5 text-slate-600"></i>
+            <span class="font-bold text-slate-800">ツール利用（Tool use）</span>
+          </div>
+          <p class="text-sm text-slate-600">モデルが「どの道具を、どんな入力で使うか」を選び、あなたの環境（またはホスト）が実行する。エージェントの<strong>手と足</strong>。</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+          <div class="flex items-center gap-2 mb-2">
+            <i data-lucide="package" class="w-5 h-5 text-slate-600"></i>
+            <span class="font-bold text-slate-800">エージェントスキル（例）</span>
+          </div>
+          <p class="text-sm text-slate-600">特定の仕事向けに、手順・リソースを束ねた<strong>追加モジュール</strong>。必要なときだけ読み込むイメージ。</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 md:col-span-2">
+          <div class="flex items-center gap-2 mb-2">
+            <i data-lucide="monitor" class="w-5 h-5 text-slate-600"></i>
+            <span class="font-bold text-slate-800">コンピュータ操作（Computer use）</span>
+          </div>
+          <p class="text-sm text-slate-600">画面を見てマウス・キーボード操作をするタイプの<strong>高度な道具</strong>。権限や隔離環境の設計が重要（公式ドキュメントの注意事項を確認）。</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-4 mt-6">
+        <div class="haru-avatar img0 emo-surprise sakura-pos" role="img" aria-label="さくら（驚き）"></div>
+        <div class="char-bubble bubble-sakura flex-1">
+          <p class="text-lg">
+            <span class="font-bold text-pink-800">さくら:</span><br>
+            つまり「頭のいい人」じゃなくて、<strong>道具を持って動ける人</strong>ってこと？ にゃるほど。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 比較 -->
+    <section class="section-card" id="compare">
+      <div class="flex items-center gap-3 mb-6">
+        <i data-lucide="git-compare" class="w-8 h-8 text-slate-700"></i>
+        <h2 class="text-2xl font-bold text-slate-800">従来のチャットとの違い</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-100">
+              <th class="p-3 border border-slate-200">くらべる軸</th>
+              <th class="p-3 border border-slate-200">ふつうの1回チャット</th>
+              <th class="p-3 border border-slate-200">エージェント的な動き</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="p-3 border border-slate-200 font-medium">情報の取り方</td>
+              <td class="p-3 border border-slate-200 text-slate-600">主に学習した知識＋あなたの入力</td>
+              <td class="p-3 border border-slate-200 text-slate-800">必要に応じて<strong>外の道具</strong>で取得・操作</td>
+            </tr>
+            <tr class="bg-slate-50">
+              <td class="p-3 border border-slate-200 font-medium">長さ</td>
+              <td class="p-3 border border-slate-200 text-slate-600">1ターンで完結させがち</td>
+              <td class="p-3 border border-slate-200 text-slate-800"><strong>複数ターン</strong>で目的まで進む</td>
+            </tr>
+            <tr>
+              <td class="p-3 border border-slate-200 font-medium">向いている仕事</td>
+              <td class="p-3 border border-slate-200 text-slate-600">文章の下書き、アイデア出し</td>
+              <td class="p-3 border border-slate-200 text-slate-800">調査・集計・コード・繰り返し作業の自動化</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ビジネス -->
+    <section class="section-card" id="business">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 bg-rose-100 rounded-xl flex items-center justify-center">
+          <i data-lucide="briefcase" class="w-6 h-6 text-rose-600"></i>
+        </div>
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">自分のビジネスでは</h2>
+          <p class="text-slate-500">レンタル・物販・YouTube・バイブコーディングのイメージで</p>
+        </div>
+      </div>
+      <ul class="space-y-3">
+        <li class="flex gap-2">
+          <i data-lucide="check-circle" class="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5"></i>
+          <span><strong>レンタルスペース</strong>：予約・競合・地域イベントを調べ、価格案や告知文案まで<strong>一連の下調べ付き</strong>で出してもらう。</span>
+        </li>
+        <li class="flex gap-2">
+          <i data-lucide="check-circle" class="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5"></i>
+          <span><strong>物販・せどり</strong>：仕入れ候補の比較表作成、在庫メモの整理、定型の問い合わせ返信のたたき台（<strong>道具付きの方が再現しやすい</strong>）。</span>
+        </li>
+        <li class="flex gap-2">
+          <i data-lucide="check-circle" class="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5"></i>
+          <span><strong>YouTube</strong>：台本のたたき→資料調べ→タイトル案、を<strong>分割して進める</strong>指示にするとブレにくい。</span>
+        </li>
+        <li class="flex gap-2">
+          <i data-lucide="check-circle" class="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5"></i>
+          <span><strong>バイブコーディング</strong>：ファイル編集・コマンド実行ができる環境（例：Claude Code）では、エージェント的な動きがそのまま<strong>実装の手</strong>になる。</span>
+        </li>
+      </ul>
+      <div class="mt-6 p-4 bg-amber-50 rounded-xl border border-amber-100">
+        <div class="flex items-center gap-2 font-bold text-amber-900 mb-2">
+          <i data-lucide="list-checks" class="w-5 h-5"></i>
+          次の一歩（今日試すなら）
+        </div>
+        <ol class="list-decimal list-inside text-slate-700 space-y-1 text-sm">
+          <li>やりたい仕事を<strong>「最終成果物」＋「使ってよい情報源」</strong>で一文にする。</li>
+          <li>利用中のClaude製品で、<strong>どの道具が使えるか</strong>ヘルプを一度だけ確認する。</li>
+          <li><strong>3ステップまで</strong>に分けて依頼し、途中結果を見てから続きを頼む。</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- まとめ会話 -->
+    <section class="section-card" id="summary">
+      <h2 class="text-2xl font-bold text-slate-800 mb-6">まとめ（30秒版）</h2>
+      <div class="flex items-start gap-4 mb-6">
+        <div class="haru-avatar img1 ctx1 mirai-pos" role="img" aria-label="みらいちゃん"></div>
+        <div class="char-bubble bubble-mirai flex-1">
+          <p class="text-lg">
+            <span class="font-bold text-cyan-800">みらいちゃん:</span><br>
+            Claudeのエージェント機能と言われるものの中心は、<strong>ツールで外とつなぎ、複数ステップで目的まで進む</strong>こと。スキルやコンピュータ操作は、その延長の「強い道具」だよ。
+          </p>
+        </div>
+      </div>
+      <div class="flex items-start gap-4 mb-6">
+        <div class="haru-avatar img0 emo-happy sakura-pos" role="img" aria-label="さくら"></div>
+        <div class="char-bubble bubble-sakura flex-1">
+          <p class="text-lg">
+            <span class="font-bold text-pink-800">さくら:</span><br>
+            「1回で答えを急がなくていいんだ」。難しい単語より、そのイメージが一番助かったにゃ。
+          </p>
+        </div>
+      </div>
+      <div class="flex items-start gap-4">
+        <div class="haru-avatar img1 ctx4 haru-pos" role="img" aria-label="ハルちゃん"></div>
+        <div class="char-bubble bubble-haru flex-1">
+          <p class="text-lg">
+            <span class="font-bold text-rose-800">ハルちゃん:</span><br>
+            わたしは明日、<strong>いちばん時間を取ってる定型作業を1つだけ</strong>挙げて、それを「3ステップの依頼」にして試す。うまくいったら店の次の仕組みに載せよう。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <p class="text-center text-xs text-slate-400 pb-8">
+      内容は一般向けの整理です。料金・利用制限・ベータ機能は公式サイト・ドキュメントを参照してください。
+    </p>
+  </main>
+  <script>lucide.createIcons();</script>
+</body>
+</html>
