@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gensparkを図解 - Haru パーソナル図解</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --header-gradient: linear-gradient(105deg, hsl(262, 52%, 42%), hsl(190, 85%, 38%));
+    }
+    body { font-family: 'Noto Sans JP', sans-serif; }
+    .header-gradient { background: var(--header-gradient); }
+    .section-card {
+      background: white;
+      border-radius: 1rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    .term-explain {
+      background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+      border-left: 4px solid #7c3aed;
+      padding: 1.5rem;
+      border-radius: 0.75rem;
+      margin: 1.5rem 0;
+    }
+    .char-bubble {
+      position: relative;
+      padding: 1.25rem 1.5rem;
+      border-radius: 1rem;
+      margin-left: 0.5rem;
+    }
+    .char-bubble::before {
+      content: '';
+      position: absolute;
+      left: -10px;
+      top: 18px;
+      border-width: 10px;
+      border-style: solid;
+    }
+    .bubble-haru {
+      background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+      border: 2px solid #fb7185;
+    }
+    .bubble-haru::before { border-color: transparent #fb7185 transparent transparent; }
+    .bubble-sakura {
+      background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+      border: 2px solid #ec4899;
+    }
+    .bubble-sakura::before { border-color: transparent #ec4899 transparent transparent; }
+    .bubble-mirai {
+      background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%);
+      border: 2px solid #06b6d4;
+    }
+    .bubble-mirai::before { border-color: transparent #06b6d4 transparent transparent; }
+    .big-picture {
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      border: 2px dashed #94a3b8;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .badge-essential {
+      background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .badge-recommended {
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .badge-optional {
+      background: linear-gradient(135deg, #6b7280 0%, #9ca3af 100%);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .toc {
+      position: fixed;
+      right: 1.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: white;
+      padding: 1rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      max-height: 75vh;
+      overflow-y: auto;
+      z-index: 50;
+      font-size: 0.875rem;
+    }
+    .toc a { color: #475569; text-decoration: none; display: block; padding: 0.25rem 0; }
+    .toc a:hover { color: #0f172a; }
+    @media (max-width: 1280px) { .toc { display: none; } }
+
+    .haru-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      background-repeat: no-repeat;
+      background-size: 400% 300%;
+      background-color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .img0 { background-image: url('../zukaisukiru-kasa2/image_0.png'); }
+    .img1 { background-image: url('../zukaisukiru-kasa2/image_1.png'); }
+    .mirai-pos { background-position-y: 6%; }
+    .haru-pos { background-position-y: calc(47% - 14px); }
+    .sakura-pos { background-position-y: calc(94% - 24px); }
+    .emo-happy { background-position-x: 0%; }
+    .emo-angry { background-position-x: 33.333%; }
+    .emo-sad { background-position-x: 66.666%; }
+    .emo-surprise { background-position-x: 100%; }
+    .ctx1 { background-position-x: 0%; }
+    .ctx2 { background-position-x: 33.333%; }
+    .ctx3 { background-position-x: 66.666%; }
+    .ctx4 { background-position-x: 100%; }
+  </style>
+</head>
+<body class="bg-slate-50">
+  <nav class="toc" aria-label="目次">
+    <div class="font-bold text-slate-800 mb-2">目次</div>
+    <a href="#big-picture">全体像</a>
+    <a href="#three">まず3つ</a>
+    <a href="#terms">用語</a>
+    <a href="#agents">中で動く役割</a>
+    <a href="#compare">従来との違い</a>
+    <a href="#business">自分のビジネスでは</a>
+    <a href="#summary">まとめ</a>
+  </nav>
+
+  <header class="header-gradient text-white py-8">
+    <div class="max-w-4xl mx-auto px-4">
+      <h1 class="text-3xl md:text-4xl font-bold">Genspark（ジェンスパーク）を図解</h1>
+      <p class="mt-2 text-lg opacity-95">何ができるか・従来検索と何が違うか・自分の仕事での使い方</p>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-8">
+
+    <div class="flex items-start gap-4 mb-8">
+      <div class="haru-avatar img1 ctx3 sakura-pos" role="img" aria-label="さくら（疑問）"></div>
+      <div class="char-bubble bubble-sakura flex-1">
+        <p class="text-lg">
+          <span class="font-bold text-pink-800">さくら:</span><br>
+          GensparkってCMでも見たけど、結局 <strong>ふつうの検索と何が違う</strong> の？ また別のチャットAI？
+        </p>
+      </div>
+    </div>
+    <div class="flex items-start gap-4 mb-8">
+      <div class="haru-avatar img1 ctx1 mirai-pos" role="img" aria-label="みらいちゃん（説明）"></div>
+      <div class="char-bubble bubble-mirai flex-1">
+        <p class="text-lg">
+          <span class="font-bold text-cyan-800">みらいちゃん:</span><br>
+          一言でいうと <strong>「リンクの一覧」ではなく、最初から読める“まとめページ”や資料を返す側に振り切ったサービス</strong> だよ。複数のAIが役割分担して、調べて・書いて・見た目まで整える。
+        </p>
+      </div>
+    </div>
+
+    <section class="section-card" id="big-picture">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 bg-slate-800 rounded-xl flex items-center justify-center">
+          <i data-lucide="map" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">全体像（まずここだけ）</h2>
+          <p class="text-slate-500">あなたの質問に対して、AIたちが協力して「成果物」まで運ぶ</p>
+        </div>
+      </div>
+      <div class="big-picture">
+        <div class="flex flex-col md:flex-row items-stretch justify-center gap-4 md:gap-2">
+          <div class="flex-1 bg-white rounded-xl p-4 border border-slate-200 text-center">
+            <i data-lucide="compass" class="w-8 h-8 text-violet-500 mx-auto mb-2"></i>
+            <div class="font-bold text-slate-800">1. 目的を理解</div>
+            <p class="text-sm text-slate-600 mt-1">何を知りたいか・誰向けかを整理</p>
+          </div>
+          <div class="hidden md:flex items-center text-slate-300"><i data-lucide="arrow-right" class="w-8 h-8"></i></div>
+          <div class="flex-1 bg-white rounded-xl p-4 border border-slate-200 text-center">
+            <i data-lucide="users" class="w-8 h-8 text-cyan-500 mx-auto mb-2"></i>
+            <div class="font-bold text-slate-800">2. 複数AIが分担</div>
+            <p class="text-sm text-slate-600 mt-1">検索・要約・文章・図表などを並行</p>
+          </div>
+          <div class="hidden md:flex items-center text-slate-300"><i data-lucide="arrow-right" class="w-8 h-8"></i></div>
+          <div class="flex-1 bg-white rounded-xl p-4 border border-slate-200 text-center">
+            <i data-lucide="file-stack" class="w-8 h-8 text-amber-500 mx-auto mb-2"></i>
+            <div class="font-bold text-slate-800">3. 成果物を渡す</div>
+            <p class="text-sm text-slate-600 mt-1">Sparkpage・スライド・シートなど</p>
+          </div>
+        </div>
+        <p class="text-center text-slate-600 mt-6 text-sm">
+          従来の検索が <strong>「候補リンクを並べる店」</strong> なら、Gensparkは <strong>「調理してから皿に盛る店」</strong> に近いイメージ。
+        </p>
+      </div>
+    </section>
+
+    <section class="section-card" id="three">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 bg-gradient-to-br from-violet-500 to-indigo-500 rounded-xl flex items-center justify-center">
+          <i data-lucide="star" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">まず押さえる3つ</h2>
+          <p class="text-slate-500">30秒説明用の芯</p>
+        </div>
+      </div>
+      <div class="grid gap-4">
+        <div class="flex items-start gap-4 p-4 bg-gradient-to-r from-red-50 to-red-100 rounded-xl border-l-4 border-red-500">
+          <div class="w-10 h-10 bg-red-500 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">1</div>
+          <div>
+            <div class="flex items-center gap-2 mb-1 flex-wrap">
+              <span class="font-bold text-lg text-slate-800">Sparkpage（スパークページ）</span>
+              <span class="badge-essential">必須</span>
+            </div>
+            <p class="text-slate-600">調べた内容を <strong>1枚のWeb風ページ</strong> にまとめて返す。ブログやレポートのたたき台としてそのまま読める。</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 p-4 bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl border-l-4 border-blue-500">
+          <div class="w-10 h-10 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">2</div>
+          <div>
+            <div class="flex items-center gap-2 mb-1 flex-wrap">
+              <span class="font-bold text-lg text-slate-800">複数エージェントの分担</span>
+              <span class="badge-recommended">核心</span>
+            </div>
+            <p class="text-slate-600">司令役・検索役・執筆役・ビジュアル役のように <strong>役割が分かれたAI</strong> が動く（製品説明・レビュー記事でよく紹介される形）。</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 p-4 bg-gradient-to-r from-green-50 to-green-100 rounded-xl border-l-4 border-green-500">
+          <div class="w-10 h-10 bg-green-500 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">3</div>
+          <div>
+            <div class="flex items-center gap-2 mb-1 flex-wrap">
+              <span class="font-bold text-lg text-slate-800">深い調査・スライド・表</span>
+              <span class="badge-optional">拡張</span>
+            </div>
+            <p class="text-slate-600">Deep Research 系の長めの調査、<strong>スライド・シート化</strong>、画像生成など、用途に応じた出力に広げられる（公式の機能一覧で最新を確認）。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="terms">
+      <div class="flex items-center gap-3 mb-4">
+        <i data-lucide="book-open" class="w-8 h-8 text-violet-600"></i>
+        <h2 class="text-2xl font-bold text-slate-800">やさしい言葉に変換</h2>
+      </div>
+      <div class="term-explain">
+        <div class="flex items-start gap-4">
+          <i data-lucide="lightbulb" class="w-8 h-8 text-violet-500 flex-shrink-0"></i>
+          <div>
+            <div class="text-xl font-bold text-violet-800">「Sparkpage」とは？</div>
+            <p class="text-lg mt-2 text-slate-700">
+              難しい名前だけど、要は <span class="font-bold text-violet-700">「検索結果を、見出しつきのまとめページにして渡すフォーマット」</span> と思うとよい。<br>
+              この図解では <span class="font-bold">「自動まとめページ」</span> と呼ぶ。
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="term-explain">
+        <div class="flex items-start gap-4">
+          <i data-lucide="lightbulb" class="w-8 h-8 text-violet-500 flex-shrink-0"></i>
+          <div>
+            <div class="text-xl font-bold text-violet-800">「混合エージェント」とは？</div>
+            <p class="text-lg mt-2 text-slate-700">
+              <span class="font-bold text-violet-700">「得意分野の違うAIを複数、チームで動かす」</span> イメージ。<br>
+              この図解では <span class="font-bold">「AI班」</span> と呼ぶ。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="agents">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 bg-violet-100 rounded-xl flex items-center justify-center">
+          <i data-lucide="workflow" class="w-6 h-6 text-violet-700"></i>
+        </div>
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">中で動く役割（イメージ）</h2>
+          <p class="text-slate-500">紹介記事でよく語られる分担の例</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-4 mb-6">
+        <div class="haru-avatar img1 ctx2 haru-pos" role="img" aria-label="ハルちゃん（実践）"></div>
+        <div class="char-bubble bubble-haru flex-1">
+          <p class="text-lg">
+            <span class="font-bold text-rose-800">ハルちゃん:</span><br>
+            わたしの仕事だと「誰が何するか」で進むから分かりやすい。<strong>司令・調査・執筆・見た目</strong> に分かれてる感じ、チーム運営に近いね。
+          </p>
+        </div>
+      </div>
+      <ul class="space-y-3 text-slate-700">
+        <li class="flex gap-2"><i data-lucide="crown" class="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5"></i><span><strong>司令（スーパーエージェント系）</strong>：何を調べ、どんな順で成果物にするか決める</span></li>
+        <li class="flex gap-2"><i data-lucide="search" class="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5"></i><span><strong>検索役</strong>：Web上の情報をリアルタイムに拾う</span></li>
+        <li class="flex gap-2"><i data-lucide="pen-line" class="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5"></i><span><strong>執筆役</strong>：論点立て・文章化・引用の整理</span></li>
+        <li class="flex gap-2"><i data-lucide="image" class="w-5 h-5 text-pink-500 flex-shrink-0 mt-0.5"></i><span><strong>ビジュアル役</strong>：図やスライドの見た目を整える</span></li>
+      </ul>
+      <p class="text-sm text-slate-500 mt-4">正式な名称・範囲はアップデートで変わるので、利用時は <a href="https://www.genspark.ai/" class="text-cyan-600 underline" target="_blank" rel="noopener noreferrer">公式サイト</a> の説明を優先してね。</p>
+    </section>
+
+    <section class="section-card" id="compare">
+      <div class="flex items-center gap-3 mb-6">
+        <i data-lucide="git-compare" class="w-8 h-8 text-slate-700"></i>
+        <h2 class="text-2xl font-bold text-slate-800">従来の検索・チャットとの違い</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-100">
+              <th class="p-3 border border-slate-200">くらべる軸</th>
+              <th class="p-3 border border-slate-200">ふつうの検索（Google など）</th>
+              <th class="p-3 border border-slate-200">Genspark 寄りの体験</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="p-3 border border-slate-200 font-medium">最初に返ってくるもの</td>
+              <td class="p-3 border border-slate-200 text-slate-600">リンク一覧＋（あれば）短いAI要約</td>
+              <td class="p-3 border border-slate-200 text-slate-800"><strong>読み物・資料になりきった形</strong>（自動まとめページなど）</td>
+            </tr>
+            <tr class="bg-slate-50">
+              <td class="p-3 border border-slate-200 font-medium">あなたの作業</td>
+              <td class="p-3 border border-slate-200 text-slate-600">複数サイトを開いて自分で統合</td>
+              <td class="p-3 border border-slate-200 text-slate-800">統合のかなりの部分を <strong>最初から代行</strong></td>
+            </tr>
+            <tr>
+              <td class="p-3 border border-slate-200 font-medium">単発チャットAIとの差</td>
+              <td class="p-3 border border-slate-200 text-slate-600">（比較対象として）1対1の会話が中心</td>
+              <td class="p-3 border border-slate-200 text-slate-800"><strong>検索＋複数役割＋成果物フォーマット</strong>までセットで狙う</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="flex items-start gap-4 mt-6">
+        <div class="haru-avatar img0 emo-surprise sakura-pos" role="img" aria-label="さくら（納得）"></div>
+        <div class="char-bubble bubble-sakura flex-1">
+          <p class="text-lg">
+            <span class="font-bold text-pink-800">さくら:</span><br>
+            つまり「リンクを辿る作業」から<strong>「レポートをもらう作業」</strong>に近づくんだ…。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="business">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 bg-rose-100 rounded-xl flex items-center justify-center">
+          <i data-lucide="briefcase" class="w-6 h-6 text-rose-600"></i>
+        </div>
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">自分のビジネスでは</h2>
+          <p class="text-slate-500">レンタル・物販・YouTube・仕組み化の例</p>
+        </div>
+      </div>
+      <ul class="space-y-3">
+        <li class="flex gap-2">
+          <i data-lucide="check-circle" class="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5"></i>
+          <span><strong>レンタルスペース</strong>：エリアの競合・価格帯・イベント情報を1本の自動まとめページにして、<strong>週次の意思決定メモ</strong>のたたき台にする。</span>
+        </li>
+        <li class="flex gap-2">
+          <i data-lucide="check-circle" class="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5"></i>
+          <span><strong>物販・せどり</strong>：カテゴリの相場・トレンド・注意点をまとめ、<strong>仕入れ前チェックリスト</strong>を自分用に整える（最終判断は人間）。</span>
+        </li>
+        <li class="flex gap-2">
+          <i data-lucide="check-circle" class="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5"></i>
+          <span><strong>YouTube</strong>：テーマの調査を自動まとめページ化し、<strong>構成案・論点リスト</strong>を素早く作ってから台本に落とす。</span>
+        </li>
+        <li class="flex gap-2">
+          <i data-lucide="check-circle" class="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5"></i>
+          <span><strong>仕組み化・AI活用</strong>：新ツールの比較調査をスライド／表に近い形で出し、<strong>社内・自分用の共有資料</strong>の初稿にする。</span>
+        </li>
+      </ul>
+      <div class="mt-6 p-4 bg-amber-50 rounded-xl border border-amber-100">
+        <div class="flex items-center gap-2 font-bold text-amber-900 mb-2">
+          <i data-lucide="alert-circle" class="w-5 h-5"></i>
+          使うときの約束
+        </div>
+        <ul class="text-sm text-slate-700 space-y-1 list-disc list-inside">
+          <li>数値・法規・契約は <strong>必ず一次情報で確認</strong>（AIの要約だけで決めない）</li>
+          <li>料金・上限・利用規約は <strong>公式の最新版</strong>を見る</li>
+        </ul>
+      </div>
+      <div class="mt-4 p-4 bg-slate-100 rounded-xl">
+        <div class="flex items-center gap-2 font-bold text-slate-800 mb-2">
+          <i data-lucide="list-checks" class="w-5 h-5"></i>
+          次の一歩（今日試すなら）
+        </div>
+        <ol class="list-decimal list-inside text-slate-700 text-sm space-y-1">
+          <li>自分の業務で <strong>「リンクを10個開く作業」</strong> を1つ決める。</li>
+          <li>同じテーマを Genspark に投げ、<strong>自動まとめページ</strong>を1枚受け取る。</li>
+          <li>誤りがないか <strong>2か所だけ</strong> 必ず元サイトで突き合わせる。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section-card" id="summary">
+      <h2 class="text-2xl font-bold text-slate-800 mb-6">まとめ（30秒版）</h2>
+      <div class="flex items-start gap-4 mb-6">
+        <div class="haru-avatar img1 ctx1 mirai-pos" role="img" aria-label="みらいちゃん"></div>
+        <div class="char-bubble bubble-mirai flex-1">
+          <p class="text-lg">
+            <span class="font-bold text-cyan-800">みらいちゃん:</span><br>
+            Gensparkは <strong>複数のAIが班になって調べ、自動まとめページや資料に近い形で渡す</strong> のが中心。従来検索はリンク前提、こちらは <strong>成果物前提</strong> だよ。
+          </p>
+        </div>
+      </div>
+      <div class="flex items-start gap-4 mb-6">
+        <div class="haru-avatar img0 emo-happy sakura-pos" role="img" aria-label="さくら"></div>
+        <div class="char-bubble bubble-sakura flex-1">
+          <p class="text-lg">
+            <span class="font-bold text-pink-800">さくら:</span><br>
+            「調べる＝タブ地獄」じゃなくて<strong>「まとめをもらう」</strong>に寄せられるの、わかりやすかったにゃ。
+          </p>
+        </div>
+      </div>
+      <div class="flex items-start gap-4">
+        <div class="haru-avatar img1 ctx4 haru-pos" role="img" aria-label="ハルちゃん"></div>
+        <div class="char-bubble bubble-haru flex-1">
+          <p class="text-lg">
+            <span class="font-bold text-rose-800">ハルちゃん:</span><br>
+            わたしは今週、<strong>店の競合1テーマだけ</strong> Genspark に投げて自動まとめページを保存。中身は2点だけ手で検証してから、次の打ち手に使う。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <p class="text-center text-xs text-slate-400 pb-8">
+      内容は公開情報・解説記事をもとにした整理です。機能名・料金・提供地域は公式で最新を確認してください。
+    </p>
+  </main>
+  <script>lucide.createIcons();</script>
+</body>
+</html>

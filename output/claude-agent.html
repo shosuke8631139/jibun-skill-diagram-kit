@@ -7,134 +7,594 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    /* ========== Sakura Learning UI（春 × 桜 × やさしさ） ========== */
     :root {
-      --header-gradient: linear-gradient(105deg, hsl(350, 70%, 45%), hsl(190, 85%, 38%));
+      --sl-main: #FADADD;
+      --sl-accent: #F28CA3;
+      --sl-bg-a: #FFF0F5;
+      --sl-bg-b: #FFE4E1;
+      --sl-text: #333333;
+      --sl-text-muted: #5c5c5c;
+      --nl-text: #333333;
+      --nl-text-strong: #2a2a2a;
+      --nl-glass: rgba(255, 255, 255, 0.62);
+      --nl-border: rgba(255, 255, 255, 0.92);
+      --nl-shadow: 0 10px 36px rgba(242, 140, 163, 0.12);
+      --nl-shadow-hover: 0 16px 44px rgba(242, 140, 163, 0.18);
+      --sl-radius-lg: 1.25rem;
+      --sl-radius-xl: 1.5rem;
+      /* レイアウト：中央・同一幅（800〜1000px 相当） */
+      --sl-container-max: 56rem; /* 896px */
+      --sl-section-gap: 3rem;   /* 48px */
+      --sl-gutter-x: clamp(1rem, 4vw, 1.25rem); /* 16〜20px */
     }
-    body { font-family: 'Noto Sans JP', sans-serif; }
-    .header-gradient { background: var(--header-gradient); }
-    .section-card {
-      background: white;
-      border-radius: 1rem;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
-      padding: 2rem;
-      margin-bottom: 2rem;
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
     }
-    .term-explain {
-      background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
-      border-left: 4px solid #7c3aed;
-      padding: 1.5rem;
-      border-radius: 0.75rem;
-      margin: 1.5rem 0;
+
+    html { scroll-behavior: smooth; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .nl-animate,
+      .nl-animate-child > * {
+        animation: none !important;
+      }
+      .nl-hover-lift:hover {
+        transform: none !important;
+      }
+      .sl-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      .sl-blossom,
+      .sl-petal-divider span {
+        animation: none !important;
+      }
     }
-    .char-bubble {
+
+    body.nl-body {
+      font-family: 'Noto Sans JP', sans-serif;
+      color: var(--sl-text);
+      min-height: 100vh;
+      background: linear-gradient(165deg, var(--sl-bg-a) 0%, var(--sl-main) 38%, var(--sl-bg-b) 100%);
+      background-attachment: fixed;
+      font-size: 1.0625rem;
+      line-height: 1.82;
       position: relative;
-      padding: 1.25rem 1.5rem;
-      border-radius: 1rem;
-      margin-left: 0.5rem;
+      overflow-x: hidden;
     }
-    .char-bubble::before {
+
+    @media (min-width: 640px) {
+      body.nl-body { font-size: 1.125rem; }
+    }
+
+    /* 背景：うっすら桜のにじみ（装飾のみ） */
+    body.nl-body::before {
       content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 90% 55% at 12% 18%, rgba(250, 218, 221, 0.55) 0%, transparent 52%),
+        radial-gradient(ellipse 70% 45% at 88% 12%, rgba(255, 240, 245, 0.7) 0%, transparent 48%),
+        radial-gradient(ellipse 60% 40% at 75% 78%, rgba(242, 140, 163, 0.14) 0%, transparent 50%),
+        radial-gradient(ellipse 50% 35% at 8% 85%, rgba(255, 228, 225, 0.45) 0%, transparent 45%);
+    }
+
+    .sl-sakura-field {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sl-blossom {
       position: absolute;
-      left: -10px;
-      top: 18px;
-      border-width: 10px;
-      border-style: solid;
+      width: 14px;
+      height: 20px;
+      border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.5), rgba(250, 218, 221, 0.85));
+      box-shadow: 0 1px 3px rgba(242, 140, 163, 0.15);
+      opacity: 0.4;
+      animation: sl-drift 22s ease-in-out infinite;
     }
-    .bubble-haru {
-      background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
-      border: 2px solid #fb7185;
+    .sl-blossom:nth-child(1) { left: 8%; top: 22%; transform: rotate(-18deg); animation-duration: 26s; }
+    .sl-blossom:nth-child(2) { left: 18%; top: 68%; transform: rotate(12deg); animation-delay: -4s; width: 11px; height: 16px; }
+    .sl-blossom:nth-child(3) { right: 12%; top: 35%; transform: rotate(22deg); animation-delay: -9s; }
+    .sl-blossom:nth-child(4) { right: 22%; top: 72%; transform: rotate(-10deg); animation-duration: 19s; width: 10px; height: 15px; }
+    .sl-blossom:nth-child(5) { left: 45%; top: 8%; transform: rotate(8deg); animation-delay: -12s; }
+
+    @keyframes sl-drift {
+      0%, 100% { opacity: 0.26; }
+      50% { opacity: 0.42; }
     }
-    .bubble-haru::before { border-color: transparent #fb7185 transparent transparent; }
-    .bubble-sakura {
-      background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
-      border: 2px solid #ec4899;
+
+    /* ページ全体のラッパー（= .sl-container）：中央寄せ・同一 max-width */
+    .sl-wrapper,
+    .sl-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: var(--sl-container-max);
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: var(--sl-gutter-x);
+      padding-right: var(--sl-gutter-x);
+      padding-top: clamp(1.25rem, 3vw, 1.75rem);
+      padding-bottom: clamp(2rem, 4vw, 2.75rem);
     }
-    .bubble-sakura::before { border-color: transparent #ec4899 transparent transparent; }
-    .bubble-mirai {
-      background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%);
-      border: 2px solid #06b6d4;
+
+    .sl-hero {
+      width: 100%;
     }
-    .bubble-mirai::before { border-color: transparent #06b6d4 transparent transparent; }
+
+    /* メイン縦ストリーム：ブロック間を統一 */
+    .sl-main {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+      min-width: 0;
+      gap: var(--sl-section-gap);
+    }
+
+    .sl-footer {
+      width: 100%;
+      margin-top: var(--sl-section-gap);
+      text-align: center;
+    }
+    .sl-footer p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    /* 導入会話：2行の間だけやや詰め、ブロック全体は main の gap で区切る */
+    .sl-intro-chats {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      width: 100%;
+      min-width: 0;
+    }
+
+    /* ガラスカード */
+    .nl-glass {
+      background: var(--nl-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--nl-border);
+      border-radius: var(--sl-radius-lg);
+      box-shadow: var(--nl-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    }
+
+    .nl-hover-lift {
+      transition: transform 0.28s ease, box-shadow 0.28s ease;
+    }
+    .nl-hover-lift:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--nl-shadow-hover), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    }
+
+    @keyframes nl-fade-up {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .nl-animate {
+      animation: nl-fade-up 0.6s ease backwards;
+    }
+    .nl-animate-child > * {
+      animation: nl-fade-up 0.52s ease backwards;
+    }
+    .nl-animate-child > *:nth-child(1) { animation-delay: 0.04s; }
+    .nl-animate-child > *:nth-child(2) { animation-delay: 0.1s; }
+    .nl-animate-child > *:nth-child(3) { animation-delay: 0.16s; }
+    .nl-animate-child > *:nth-child(4) { animation-delay: 0.22s; }
+
+    /* スクロールでふわっと表示 */
+    .sl-reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .sl-reveal.sl-reveal--in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .sl-reveal.sl-reveal--in .nl-animate-child > * {
+      animation: nl-fade-up 0.5s ease backwards;
+    }
+    .sl-reveal.sl-reveal--in .nl-animate-child > *:nth-child(1) { animation-delay: 0.06s; }
+    .sl-reveal.sl-reveal--in .nl-animate-child > *:nth-child(2) { animation-delay: 0.12s; }
+    .sl-reveal.sl-reveal--in .nl-animate-child > *:nth-child(3) { animation-delay: 0.18s; }
+    .sl-reveal.sl-reveal--in .nl-animate-child > *:nth-child(4) { animation-delay: 0.24s; }
+
+    /* ヒーロー（やわらかい春色・文字は #333 系で読みやすく） */
+    .nl-hero-gradient {
+      background: linear-gradient(145deg, #fffefd 0%, var(--sl-main) 42%, rgba(255, 228, 230, 0.95) 100%);
+      box-shadow: 0 14px 48px rgba(242, 140, 163, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+    .nl-hero-inner {
+      border-radius: var(--sl-radius-xl);
+      padding: clamp(1.6rem, 4.5vw, 2.6rem);
+    }
+    .nl-hero-title {
+      font-size: clamp(1.65rem, 5vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.28;
+      color: var(--sl-text);
+    }
+    .nl-hero-sub {
+      font-size: clamp(1.02rem, 3vw, 1.2rem);
+      font-weight: 500;
+      color: var(--sl-text-muted);
+      line-height: 1.7;
+      margin-top: 0.65rem;
+    }
+
+    .nl-goal-card {
+      margin-top: 1.5rem;
+      padding: 1.3rem 1.35rem;
+      border-radius: var(--sl-radius-lg);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(242, 140, 163, 0.35);
+      color: var(--sl-text);
+      box-shadow: 0 6px 24px rgba(242, 140, 163, 0.08);
+    }
+    .nl-goal-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--sl-accent);
+      margin-bottom: 0.4rem;
+    }
+    .nl-goal-text {
+      font-size: clamp(1.02rem, 2.8vw, 1.125rem);
+      font-weight: 600;
+      line-height: 1.65;
+    }
+
+    .nl-hero-steps-label {
+      color: var(--sl-text-muted);
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-top: 1.35rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .nl-step-pill {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      padding: 1rem 1.05rem;
+      border-radius: var(--sl-radius-lg);
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(242, 140, 163, 0.28);
+      color: var(--sl-text);
+      min-height: 3.4rem;
+      box-shadow: 0 4px 16px rgba(242, 140, 163, 0.06);
+    }
+    .nl-step-num {
+      flex-shrink: 0;
+      width: 2.1rem;
+      height: 2.1rem;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, var(--sl-accent), #e8738f);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(242, 140, 163, 0.35);
+    }
+    .nl-step-copy { font-size: 0.96rem; font-weight: 600; line-height: 1.55; }
+
+    /* セクション区切り：花びら（親の gap で縦リズムを取るためコンパクト） */
+    .sl-petal-divider {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.35rem 0;
+      margin: 0;
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+    .sl-petal-divider span {
+      display: block;
+      width: 11px;
+      height: 15px;
+      border-radius: 50% 50% 50% 50% / 55% 55% 45% 45%;
+      background: linear-gradient(165deg, rgba(242, 140, 163, 0.35), rgba(250, 218, 221, 0.75));
+      opacity: 0.72;
+      transform: rotate(-10deg);
+      animation: sl-petal-float 6s ease-in-out infinite;
+    }
+    .sl-petal-divider span:nth-child(2) {
+      animation-delay: 0.35s;
+      transform: rotate(18deg) scale(0.92);
+    }
+    .sl-petal-divider span:nth-child(3) {
+      animation-delay: 0.7s;
+      transform: rotate(-14deg) scale(0.88);
+    }
+    @keyframes sl-petal-float {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.82; }
+    }
+
+    .section-card {
+      width: 100%;
+      min-width: 0;
+      padding: clamp(1.45rem, 4vw, 2.1rem);
+      margin: 0;
+      border-radius: var(--sl-radius-xl);
+    }
+    .section-card h2 {
+      color: var(--nl-text-strong);
+      font-size: clamp(1.35rem, 4vw, 1.68rem);
+      font-weight: 700;
+    }
+
+    .sl-muted {
+      color: var(--sl-text-muted) !important;
+    }
+
+    .term-explain {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 240, 245, 0.75) 100%);
+      border-left: 4px solid var(--sl-accent);
+      padding: 1.35rem 1.25rem;
+      border-radius: var(--sl-radius-lg);
+      margin: 1.25rem 0;
+      box-shadow: 0 6px 22px rgba(242, 140, 163, 0.09);
+    }
+
+    .nl-chat-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.05rem;
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+    }
+    /* 同一セクション内の連続会話 */
+    .section-card .nl-chat-row + .nl-chat-row {
+      margin-top: 1.35rem;
+    }
+    @media (min-width: 640px) {
+      .nl-chat-row {
+        flex-direction: row;
+        align-items: flex-start;
+      }
+    }
+
+    .nl-char-wrap {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      width: 100%;
+      max-width: 150px;
+    }
+    @media (min-width: 640px) {
+      .nl-char-wrap { width: auto; max-width: none; }
+    }
+
+    .nl-char-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--nl-text-strong);
+    }
+    .nl-char-mood {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.28rem 0.65rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(242, 140, 163, 0.25);
+      color: var(--sl-text-muted);
+    }
+
+    .nl-chat-card {
+      width: 100%;
+      border-radius: var(--sl-radius-xl);
+      padding: 1.35rem 1.4rem;
+      box-shadow: 0 10px 32px rgba(51, 51, 51, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      line-height: 1.92;
+      font-size: clamp(1.05rem, 2.6vw, 1.14rem);
+    }
+    .nl-chat-card p { margin: 0; }
+
+    .nl-chat-card--haru {
+      background: linear-gradient(145deg, rgba(255, 252, 252, 0.96), rgba(255, 245, 247, 0.9));
+      border-left: 4px solid #f472a8;
+    }
+    .nl-chat-card--sakura {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(255, 248, 250, 0.9));
+      border-left: 4px solid var(--sl-accent);
+    }
+    .nl-chat-card--mirai {
+      background: linear-gradient(145deg, rgba(250, 255, 254, 0.95), rgba(236, 253, 251, 0.88));
+      border-left: 4px solid #7dd3c0;
+    }
+
     .big-picture {
-      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-      border: 2px dashed #94a3b8;
-      border-radius: 1rem;
-      padding: 1.5rem;
-      margin-bottom: 2rem;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 240, 245, 0.5) 100%);
+      border: 2px dashed rgba(242, 140, 163, 0.35);
+      border-radius: var(--sl-radius-lg);
+      padding: clamp(1.1rem, 3vw, 1.6rem);
+      margin-bottom: 1rem;
+      width: 100%;
+      min-width: 0;
     }
+    .big-picture .flex-1 {
+      min-width: 0;
+    }
+
     .code-block {
-      background: #1e293b;
-      color: #e2e8f0;
+      background: #2d2a2c;
+      color: #f5f0f2;
       padding: 1.5rem;
-      border-radius: 0.75rem;
+      border-radius: var(--sl-radius-lg);
       overflow-x: auto;
       font-size: 0.875rem;
       line-height: 1.7;
     }
+
     .badge-essential {
-      background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+      background: linear-gradient(135deg, #e85d7a 0%, var(--sl-accent) 100%);
       color: white;
-      padding: 0.25rem 0.75rem;
+      padding: 0.32rem 0.82rem;
       border-radius: 9999px;
-      font-size: 0.875rem;
+      font-size: 0.78rem;
       font-weight: 600;
     }
     .badge-recommended {
-      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      background: linear-gradient(135deg, var(--sl-accent) 0%, #e8738f 100%);
       color: white;
-      padding: 0.25rem 0.75rem;
+      padding: 0.32rem 0.82rem;
       border-radius: 9999px;
-      font-size: 0.875rem;
+      font-size: 0.78rem;
       font-weight: 600;
     }
     .badge-optional {
-      background: linear-gradient(135deg, #6b7280 0%, #9ca3af 100%);
+      background: linear-gradient(135deg, #9ca3af 0%, #b8b8b8 100%);
       color: white;
-      padding: 0.25rem 0.75rem;
+      padding: 0.32rem 0.82rem;
       border-radius: 9999px;
-      font-size: 0.875rem;
+      font-size: 0.78rem;
       font-weight: 600;
     }
-    .toc {
-      position: fixed;
-      right: 1.5rem;
-      top: 50%;
-      transform: translateY(-50%);
-      background: white;
-      padding: 1rem;
-      border-radius: 0.75rem;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-      max-height: 75vh;
-      overflow-y: auto;
-      z-index: 50;
-      font-size: 0.875rem;
-    }
-    .toc a { color: #475569; text-decoration: none; display: block; padding: 0.25rem 0; }
-    .toc a:hover { color: #0f172a; }
-    @media (max-width: 1280px) { .toc { display: none; } }
 
-    /* 2048×2048 の 4列×3行 等分グリッド: 1マスを円内に収めるには background-size を 400% × 300%（旧 600%×450% はズレの主因） */
+    .nl-takeaway {
+      margin-top: 1.45rem;
+      margin-bottom: 0.2rem;
+      padding: 1.3rem 1.2rem;
+      border-radius: var(--sl-radius-lg);
+      border: 1px solid rgba(242, 140, 163, 0.22);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 248, 250, 0.62));
+    }
+    .nl-takeaway__grid {
+      display: grid;
+      gap: 1.15rem;
+    }
+    @media (min-width: 768px) {
+      .nl-takeaway__grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+      }
+    }
+    .nl-takeaway__block {
+      padding: 0.95rem 1rem;
+      border-radius: var(--sl-radius-lg);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      min-height: 5.6rem;
+    }
+    .nl-takeaway__label {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--sl-accent);
+      margin-bottom: 0.45rem;
+    }
+    .nl-takeaway__text {
+      font-size: 0.96rem;
+      line-height: 1.68;
+      color: var(--sl-text);
+      margin: 0;
+    }
+
+    /* 目次：ヒーロー直下・インラインカード・コンテナ幅に合わせる */
+    .toc.toc--inline {
+      position: static;
+      width: 100%;
+      max-width: 100%;
+      margin: 2.5rem 0;
+      padding: 1.15rem 1.25rem;
+      font-size: 0.84rem;
+      max-height: none;
+      overflow: visible;
+    }
+    .toc.toc--inline .toc-title {
+      font-weight: 700;
+      color: var(--sl-text);
+      margin: 0 0 0.65rem 0;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid rgba(242, 140, 163, 0.18);
+    }
+    .toc.toc--inline .toc-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(10.25rem, 1fr));
+      gap: 0.2rem 0.65rem;
+    }
+    .toc.toc--inline a {
+      color: var(--sl-text-muted);
+      text-decoration: none;
+      display: block;
+      padding: 0.45rem 0.5rem;
+      border-radius: 0.5rem;
+      transition: color 0.18s, background 0.18s;
+    }
+    .toc.toc--inline a:hover,
+    .toc.toc--inline a:focus-visible {
+      color: var(--sl-accent);
+      background: rgba(242, 140, 163, 0.1);
+      outline: none;
+    }
+
+    /* アイコン枠（桜トーン） */
+    .sl-icon-box {
+      width: 3rem;
+      height: 3rem;
+      flex-shrink: 0;
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(242, 140, 163, 0.2);
+    }
+    .sl-icon-box--accent {
+      background: linear-gradient(145deg, var(--sl-accent), #e8738f);
+    }
+    .sl-icon-box--soft {
+      background: linear-gradient(145deg, rgba(250, 218, 221, 0.95), rgba(255, 255, 255, 0.9));
+      border: 1px solid rgba(242, 140, 163, 0.2);
+    }
+
     .haru-avatar {
-      width: 120px;
-      height: 120px;
+      width: clamp(104px, 28vw, 124px);
+      height: clamp(104px, 28vw, 124px);
       border-radius: 50%;
       overflow: hidden;
       flex-shrink: 0;
       background-repeat: no-repeat;
       background-size: 400% 300%;
       background-color: #ffffff;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 10px 28px rgba(242, 140, 163, 0.2);
+      border: 3px solid rgba(255, 255, 255, 0.98);
     }
-    /* Netlify 等: /output/claude-agent.html から見て ../ = サイトルートの zukaisukiru-kasa2 */
     .img0 { background-image: url('../zukaisukiru-kasa2/image_0.png'); }
     .img1 { background-image: url('../zukaisukiru-kasa2/image_1.png'); }
-    /* 行境界の線が円周に乗りにくいよう、各キャラ行をセル中央付近へずらす（キャラ別に追加微調整） */
     .mirai-pos { background-position-y: 6%; }
-    /* ハルちゃん: 円内でやや上寄せ */
     .haru-pos { background-position-y: calc(47% - 14px); }
-    /* さくら（猫）: 行基準から少し上げつつ、全体はやや下寄せ（枠線回避と顔のバランス） */
     .sakura-pos { background-position-y: calc(94% - 24px); }
     .emo-happy { background-position-x: 0%; }
     .emo-angry { background-position-x: 33.333%; }
@@ -144,352 +604,585 @@
     .ctx2 { background-position-x: 33.333%; }
     .ctx3 { background-position-x: 66.666%; }
     .ctx4 { background-position-x: 100%; }
+
+    .nl-table-wrap {
+      width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--sl-radius-lg);
+      border: 1px solid rgba(242, 140, 163, 0.2);
+    }
+    .nl-table-wrap table { font-size: clamp(0.9rem, 2.2vw, 0.95rem); }
+    .nl-table-wrap th, .nl-table-wrap td { padding: 0.8rem 0.7rem; }
+    .nl-table-wrap thead tr {
+      background: rgba(255, 248, 250, 0.9);
+    }
+    .nl-table-wrap tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.45);
+    }
   </style>
 </head>
-<body class="bg-slate-50">
-  <nav class="toc" aria-label="目次">
-    <div class="font-bold text-slate-800 mb-2">目次</div>
-    <a href="#big-picture">全体像</a>
-    <a href="#three">まず3つ</a>
-    <a href="#terms">用語</a>
-    <a href="#loop">動きの流れ</a>
-    <a href="#tools">ツールと拡張</a>
-    <a href="#compare">従来との違い</a>
-    <a href="#business">自分のビジネスでは</a>
-    <a href="#summary">まとめ</a>
-  </nav>
+<body class="nl-body">
+  <div class="sl-sakura-field" aria-hidden="true">
+    <span class="sl-blossom"></span>
+    <span class="sl-blossom"></span>
+    <span class="sl-blossom"></span>
+    <span class="sl-blossom"></span>
+    <span class="sl-blossom"></span>
+  </div>
 
-  <header class="header-gradient text-white py-8">
-    <div class="max-w-4xl mx-auto px-4">
-      <h1 class="text-3xl md:text-4xl font-bold">Claudeの「エージェント機能」を図解</h1>
-      <p class="mt-2 text-lg opacity-95">30秒で「仕組み・違い・自分の使い方」までつなげるメモ</p>
+  <div class="sl-wrapper sl-container">
+  <!-- ヒーロー -->
+  <header class="sl-hero nl-animate" id="top">
+    <div class="nl-hero-gradient nl-hero-inner">
+      <h1 class="nl-hero-title">Claudeの「エージェント機能」を図解</h1>
+      <p class="nl-hero-sub">30秒で「仕組み・違い・自分の使い方」までつながる、やさしいメモです。</p>
+
+      <div class="nl-goal-card" id="hero-goal">
+        <div class="nl-goal-label">今日のゴール</div>
+        <p class="nl-goal-text">「エージェント＝道具を使いながら、何度も手を動かして目的まで進むAI」だと説明できるようになる</p>
+      </div>
+
+      <p class="nl-hero-steps-label">全体の3ステップ（このあと全部ここに帰ってきます）</p>
+      <div class="grid gap-3 sm:grid-cols-3 nl-animate-child">
+        <div class="nl-step-pill">
+          <span class="nl-step-num">1</span>
+          <span class="nl-step-copy">理解・計画<br><span class="font-normal opacity-90 text-sm">やることを分解する</span></span>
+        </div>
+        <div class="nl-step-pill">
+          <span class="nl-step-num">2</span>
+          <span class="nl-step-copy">ツール実行<br><span class="font-normal opacity-90 text-sm">外の道具を使う</span></span>
+        </div>
+        <div class="nl-step-pill">
+          <span class="nl-step-num">3</span>
+          <span class="nl-step-copy">確認・次へ<br><span class="font-normal opacity-90 text-sm">足りなければ戻る</span></span>
+        </div>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-4xl mx-auto px-4 py-8">
+  <nav class="toc toc--inline nl-glass" aria-label="目次">
+    <div class="toc-title">目次</div>
+    <div class="toc-links">
+      <a href="#hero-goal">今日のゴール</a>
+      <a href="#big-picture">全体像</a>
+      <a href="#three">まず3つ</a>
+      <a href="#terms">用語</a>
+      <a href="#loop">動きの流れ</a>
+      <a href="#tools">ツールと拡張</a>
+      <a href="#compare">従来との違い</a>
+      <a href="#business">自分のビジネスでは</a>
+      <a href="#summary">まとめ</a>
+    </div>
+  </nav>
+
+  <main class="sl-main">
 
     <!-- 導入会話 -->
-    <div class="flex items-start gap-4 mb-8">
-      <div class="haru-avatar img1 ctx3 sakura-pos" role="img" aria-label="さくら（不安）"></div>
-      <div class="char-bubble bubble-sakura flex-1">
-        <p class="text-lg">
-          <span class="font-bold text-pink-800">さくら:</span><br>
-          「エージェント」って聞くけど、ふつうのチャットと何が違うの？ 難しそう…。
-        </p>
+    <div class="sl-intro-chats">
+    <div class="nl-chat-row sl-reveal">
+      <div class="nl-char-wrap">
+        <div class="haru-avatar img1 ctx3 sakura-pos" role="img" aria-label="さくら"></div>
+        <span class="nl-char-name text-pink-700">さくら</span>
+        <span class="nl-char-mood">不安</span>
+      </div>
+      <div class="nl-chat-card nl-chat-card--sakura nl-glass nl-hover-lift flex-1">
+        <p>「エージェント」って聞くけど、ふつうのチャットと何が違うの？ 難しそう…。</p>
       </div>
     </div>
-    <div class="flex items-start gap-4 mb-8">
-      <div class="haru-avatar img1 ctx1 mirai-pos" role="img" aria-label="みらいちゃん（説明）"></div>
-      <div class="char-bubble bubble-mirai flex-1">
-        <p class="text-lg">
-          <span class="font-bold text-cyan-800">みらいちゃん:</span><br>
-          まず「全体の写真」を見よう。エージェント的なClaudeは、<strong>あなたの目的に向けて、考えて・道具を使って・結果を見て、を何度も繰り返す</strong>動き方だよ。
-        </p>
+    <div class="nl-chat-row sl-reveal">
+      <div class="nl-char-wrap">
+        <div class="haru-avatar img1 ctx1 mirai-pos" role="img" aria-label="みらいちゃん"></div>
+        <span class="nl-char-name text-cyan-800">みらいちゃん</span>
+        <span class="nl-char-mood">説明モード</span>
       </div>
+      <div class="nl-chat-card nl-chat-card--mirai nl-glass nl-hover-lift flex-1">
+        <p>まず「全体の写真」を見よう。エージェント的なClaudeは、<strong>あなたの目的に向けて、考えて・道具を使って・結果を見て、を何度も繰り返す</strong>動き方だよ。</p>
+      </div>
+    </div>
     </div>
 
+    <div class="sl-petal-divider" aria-hidden="true"><span></span><span></span><span></span></div>
+
     <!-- 全体像 -->
-    <section class="section-card" id="big-picture">
-      <div class="flex items-center gap-3 mb-4">
-        <div class="w-12 h-12 bg-slate-800 rounded-xl flex items-center justify-center">
+    <section class="section-card nl-glass nl-hover-lift sl-reveal" id="big-picture">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
+        <div class="sl-icon-box sl-icon-box--accent">
           <i data-lucide="map" class="w-6 h-6 text-white"></i>
         </div>
         <div>
-          <h2 class="text-2xl font-bold text-slate-800">全体像（まずここだけ）</h2>
-          <p class="text-slate-500">このあとの細かい話は、全部このループのどこかを説明しているだけ</p>
+          <h2 class="font-bold">全体像（まずここだけ）</h2>
+          <p class="sl-muted text-base mt-1 leading-relaxed">このあとの細かい話は、全部このループのどこかを説明しているだけ</p>
         </div>
       </div>
       <div class="big-picture">
-        <div class="flex flex-col md:flex-row items-stretch justify-center gap-4 md:gap-2">
-          <div class="flex-1 bg-white rounded-xl p-4 border border-slate-200 text-center">
-            <i data-lucide="brain" class="w-8 h-8 text-violet-500 mx-auto mb-2"></i>
-            <div class="font-bold text-slate-800">1. 理解・計画</div>
-            <p class="text-sm text-slate-600 mt-1">やりたいことを分解し、次に何をするか決める</p>
+        <div class="flex flex-col md:flex-row items-stretch justify-center gap-4 md:gap-2 nl-animate-child">
+          <div class="flex-1 nl-glass nl-hover-lift p-4 text-center">
+            <i data-lucide="brain" class="w-9 h-9 mx-auto mb-2" style="color:#F28CA3"></i>
+            <div class="font-bold text-slate-800 text-lg">1. 理解・計画</div>
+            <p class="sl-muted mt-2 leading-relaxed">やりたいことを分解し、次に何をするか決める</p>
           </div>
-          <div class="hidden md:flex items-center text-slate-300"><i data-lucide="arrow-right" class="w-8 h-8"></i></div>
-          <div class="flex-1 bg-white rounded-xl p-4 border border-slate-200 text-center">
-            <i data-lucide="wrench" class="w-8 h-8 text-amber-500 mx-auto mb-2"></i>
-            <div class="font-bold text-slate-800">2. ツール実行</div>
-            <p class="text-sm text-slate-600 mt-1">検索・ファイル・コード・ブラウザなど、外の「道具」を使う</p>
+          <div class="hidden md:flex items-center text-slate-400"><i data-lucide="arrow-right" class="w-8 h-8"></i></div>
+          <div class="flex-1 nl-glass nl-hover-lift p-4 text-center">
+            <i data-lucide="wrench" class="w-9 h-9 mx-auto mb-2" style="color:#e8a598"></i>
+            <div class="font-bold text-slate-800 text-lg">2. ツール実行</div>
+            <p class="sl-muted mt-2 leading-relaxed">検索・ファイル・コード・ブラウザなど、外の「道具」を使う</p>
           </div>
-          <div class="hidden md:flex items-center text-slate-300"><i data-lucide="arrow-right" class="w-8 h-8"></i></div>
-          <div class="flex-1 bg-white rounded-xl p-4 border border-slate-200 text-center">
-            <i data-lucide="refresh-cw" class="w-8 h-8 text-blue-500 mx-auto mb-2"></i>
-            <div class="font-bold text-slate-800">3. 確認・次へ</div>
-            <p class="text-sm text-slate-600 mt-1">結果を見て、足りなければまた1に戻る</p>
+          <div class="hidden md:flex items-center text-slate-400"><i data-lucide="arrow-right" class="w-8 h-8"></i></div>
+          <div class="flex-1 nl-glass nl-hover-lift p-4 text-center">
+            <i data-lucide="refresh-cw" class="w-9 h-9 mx-auto mb-2" style="color:#7eb8da"></i>
+            <div class="font-bold text-slate-800 text-lg">3. 確認・次へ</div>
+            <p class="sl-muted mt-2 leading-relaxed">結果を見て、足りなければまた1に戻る</p>
           </div>
         </div>
-        <p class="text-center text-slate-600 mt-6 text-sm">
+        <p class="text-center sl-muted mt-6 text-base leading-relaxed px-1">
           一言でいうと、<strong>「1回の返事で終わらず、目的まで自分で手順を進められるモード」</strong>に近い。
         </p>
       </div>
+      <div class="nl-takeaway">
+        <div class="nl-takeaway__grid">
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">ここだけ覚えればOK</span>
+            <p class="nl-takeaway__text">エージェント的な動きは <strong>「計画 → 道具 → 確認」のループ</strong> と覚える。</p>
+          </div>
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">一言まとめ</span>
+            <p class="nl-takeaway__text">細かい用語より、<strong>回っている輪</strong>を頭に置く。</p>
+          </div>
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">次にやること</span>
+            <p class="nl-takeaway__text">次の「まず3つ」で、ループを<strong>3つのキーワード</strong>に圧縮する。</p>
+          </div>
+        </div>
+      </div>
     </section>
 
+    <div class="sl-petal-divider" aria-hidden="true"><span></span><span></span><span></span></div>
+
     <!-- まず3つ -->
-    <section class="section-card" id="three">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-12 h-12 bg-gradient-to-br from-rose-500 to-pink-500 rounded-xl flex items-center justify-center">
+    <section class="section-card nl-glass nl-hover-lift sl-reveal" id="three">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
+        <div class="sl-icon-box sl-icon-box--accent">
           <i data-lucide="star" class="w-6 h-6 text-white"></i>
         </div>
         <div>
-          <h2 class="text-2xl font-bold text-slate-800">まず押さえる3つ</h2>
-          <p class="text-slate-500">この図解だけ覚えるなら、ここ</p>
+          <h2 class="font-bold">まず押さえる3つ</h2>
+          <p class="sl-muted text-base mt-1">この図解だけ覚えるなら、ここ</p>
         </div>
       </div>
-      <div class="grid gap-4">
-        <div class="flex items-start gap-4 p-4 bg-gradient-to-r from-red-50 to-red-100 rounded-xl border-l-4 border-red-500">
-          <div class="w-10 h-10 bg-red-500 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">1</div>
-          <div>
-            <div class="flex items-center gap-2 mb-1 flex-wrap">
+      <div class="grid gap-4 nl-animate-child">
+        <div class="flex flex-col sm:flex-row sm:items-start gap-4 p-4 nl-glass nl-hover-lift border-l-4 border-red-500">
+          <div class="w-11 h-11 bg-red-500 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0 text-lg mx-auto sm:mx-0">1</div>
+          <div class="text-center sm:text-left">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-2 justify-center sm:justify-start">
               <span class="font-bold text-lg text-slate-800">ツールを使える</span>
               <span class="badge-essential">必須</span>
             </div>
-            <p class="text-slate-600">文章だけでなく、<strong>決まった道具</strong>（検索・ファイル操作・コード実行など）を呼び出せる。これが「エージェントっぽさ」の土台。</p>
+            <p class="sl-muted leading-relaxed">文章だけでなく、<strong>決まった道具</strong>（検索・ファイル操作・コード実行など）を呼び出せる。これが「エージェントっぽさ」の土台。</p>
           </div>
         </div>
-        <div class="flex items-start gap-4 p-4 bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl border-l-4 border-blue-500">
-          <div class="w-10 h-10 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">2</div>
-          <div>
-            <div class="flex items-center gap-2 mb-1 flex-wrap">
+        <div class="flex flex-col sm:flex-row sm:items-start gap-4 p-4 nl-glass nl-hover-lift border-l-4 border-pink-400" style="border-color:#F28CA3">
+          <div class="w-11 h-11 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0 text-lg mx-auto sm:mx-0" style="background:linear-gradient(145deg,#F28CA3,#e8738f)">2</div>
+          <div class="text-center sm:text-left">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-2 justify-center sm:justify-start">
               <span class="font-bold text-lg text-slate-800">複数ステップで進む</span>
               <span class="badge-recommended">核心</span>
             </div>
-            <p class="text-slate-600">「一度に答えを出す」より、<strong>中間結果を見ながら次の一手を選ぶ</strong>。だから長い作業や、外の情報が要る作業に強い。</p>
+            <p class="sl-muted leading-relaxed">「一度に答えを出す」より、<strong>中間結果を見ながら次の一手を選ぶ</strong>。だから長い作業や、外の情報が要る作業に強い。</p>
           </div>
         </div>
-        <div class="flex items-start gap-4 p-4 bg-gradient-to-r from-green-50 to-green-100 rounded-xl border-l-4 border-green-500">
-          <div class="w-10 h-10 bg-green-500 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">3</div>
-          <div>
-            <div class="flex items-center gap-2 mb-1 flex-wrap">
+        <div class="flex flex-col sm:flex-row sm:items-start gap-4 p-4 nl-glass nl-hover-lift border-l-4 border-emerald-500">
+          <div class="w-11 h-11 bg-emerald-500 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0 text-lg mx-auto sm:mx-0">3</div>
+          <div class="text-center sm:text-left">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-2 justify-center sm:justify-start">
               <span class="font-bold text-lg text-slate-800">能力を足せる（スキル・連携）</span>
               <span class="badge-optional">拡張</span>
             </div>
-            <p class="text-slate-600">用途に応じて<strong>スキル（手順の束）</strong>や<strong>MCPなどの外部連携</strong>を足すと、同じClaudeでも「専門の手が増える」。</p>
+            <p class="sl-muted leading-relaxed">用途に応じて<strong>スキル（手順の束）</strong>や<strong>MCPなどの外部連携</strong>を足すと、同じClaudeでも「専門の手が増える」。</p>
+          </div>
+        </div>
+      </div>
+      <div class="nl-takeaway">
+        <div class="nl-takeaway__grid">
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">ここだけ覚えればOK</span>
+            <p class="nl-takeaway__text"><strong>道具</strong>・<strong>何度も進む</strong>・<strong>足せる</strong>の3つ。</p>
+          </div>
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">一言まとめ</span>
+            <p class="nl-takeaway__text">「頭だけ」ではなく<strong>手のあるAI</strong>。</p>
+          </div>
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">次にやること</span>
+            <p class="nl-takeaway__text">用語パートで「エージェント」「ツール」を<strong>自分の言葉</strong>にする。</p>
           </div>
         </div>
       </div>
     </section>
 
+    <div class="sl-petal-divider" aria-hidden="true"><span></span><span></span><span></span></div>
+
     <!-- 用語 -->
-    <section class="section-card" id="terms">
+    <section class="section-card nl-glass nl-hover-lift sl-reveal" id="terms">
       <div class="flex items-center gap-3 mb-4">
-        <i data-lucide="book-open" class="w-8 h-8 text-violet-600"></i>
-        <h2 class="text-2xl font-bold text-slate-800">やさしい言葉に変換</h2>
+        <div class="sl-icon-box sl-icon-box--soft">
+          <i data-lucide="book-open" class="w-7 h-7" style="color:#F28CA3"></i>
+        </div>
+        <h2 class="font-bold">やさしい言葉に変換</h2>
       </div>
-      <div class="term-explain">
-        <div class="flex items-start gap-4">
-          <i data-lucide="lightbulb" class="w-8 h-8 text-violet-500 flex-shrink-0"></i>
-          <div>
-            <div class="text-xl font-bold text-violet-800">「エージェント」とは？</div>
-            <p class="text-lg mt-2 text-slate-700">
-              この図解では <span class="font-bold text-violet-700">「目的に向かって、自分で手順を進められるAIの動き方」</span> と呼ぶ。<br>
+      <div class="term-explain nl-hover-lift">
+        <div class="flex flex-col sm:flex-row items-start gap-4">
+          <i data-lucide="lightbulb" class="w-9 h-9 flex-shrink-0 mx-auto sm:mx-0" style="color:#F28CA3"></i>
+          <div class="text-center sm:text-left">
+            <div class="text-xl font-bold" style="color:#5c2d3a">「エージェント」とは？</div>
+            <p class="text-base sm:text-lg mt-3 leading-relaxed" style="color:#444">
+              この図解では <span class="font-bold" style="color:#c45d78">「目的に向かって、自分で手順を進められるAIの動き方」</span> と呼ぶ。<br class="hidden sm:block">
               厳密な定義は製品・APIごとに違うが、<strong>ツール＋複数ステップ</strong>の組み合わせと覚えるとよい。
             </p>
           </div>
         </div>
       </div>
-      <div class="term-explain">
-        <div class="flex items-start gap-4">
-          <i data-lucide="lightbulb" class="w-8 h-8 text-violet-500 flex-shrink-0"></i>
-          <div>
-            <div class="text-xl font-bold text-violet-800">「ツール」とは？</div>
-            <p class="text-lg mt-2 text-slate-700">
+      <div class="term-explain nl-hover-lift">
+        <div class="flex flex-col sm:flex-row items-start gap-4">
+          <i data-lucide="lightbulb" class="w-9 h-9 flex-shrink-0 mx-auto sm:mx-0" style="color:#F28CA3"></i>
+          <div class="text-center sm:text-left">
+            <div class="text-xl font-bold" style="color:#5c2d3a">「ツール」とは？</div>
+            <p class="text-base sm:text-lg mt-3 leading-relaxed" style="color:#444">
               AIが使える外部の<strong>道具の一覧</strong>（検索・ファイル読み書き・ターミナル・ブラウザ操作など）。<br>
               <span class="font-bold">この図解では「道具」</span>と呼ぶ。
             </p>
           </div>
         </div>
       </div>
+      <div class="nl-takeaway">
+        <div class="nl-takeaway__grid">
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">ここだけ覚えればOK</span>
+            <p class="nl-takeaway__text">エージェント＝<strong>進め方</strong>、ツール＝<strong>外とつなぐ道具</strong>。</p>
+          </div>
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">一言まとめ</span>
+            <p class="nl-takeaway__text">難語は捨てて、<strong>動き方と道具</strong>だけ持ち帰る。</p>
+          </div>
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">次にやること</span>
+            <p class="nl-takeaway__text">ループの中身を、<strong>4行の手順</strong>で追う。</p>
+          </div>
+        </div>
+      </div>
     </section>
 
+    <div class="sl-petal-divider" aria-hidden="true"><span></span><span></span><span></span></div>
+
     <!-- 本編：ループ -->
-    <section class="section-card" id="loop">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-12 h-12 bg-cyan-100 rounded-xl flex items-center justify-center">
-          <i data-lucide="repeat" class="w-6 h-6 text-cyan-700"></i>
+    <section class="section-card nl-glass nl-hover-lift sl-reveal" id="loop">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
+        <div class="sl-icon-box sl-icon-box--soft">
+          <i data-lucide="repeat" class="w-6 h-6" style="color:#5ab9a8"></i>
         </div>
         <div>
-          <h2 class="text-2xl font-bold text-slate-800">中で何が起きているか</h2>
-          <p class="text-slate-500">ざっくり1サイクル</p>
+          <h2 class="font-bold">中で何が起きているか</h2>
+          <p class="sl-muted text-base mt-1">ざっくり1サイクル</p>
         </div>
       </div>
-      <div class="flex items-start gap-4 mb-6">
-        <div class="haru-avatar img1 ctx2 haru-pos" role="img" aria-label="ハルちゃん（実践）"></div>
-        <div class="char-bubble bubble-haru flex-1">
-          <p class="text-lg">
-            <span class="font-bold text-rose-800">ハルちゃん:</span><br>
-            わたしの仕事だと、「予約表を読んで→在庫を確認して→返信文案を作る」みたいに、<strong>手続きが続く仕事</strong>が多い。エージェント的な動きは、その<strong>自動で並べる力</strong>に近いイメージ。
-          </p>
+      <div class="nl-chat-row">
+        <div class="nl-char-wrap">
+          <div class="haru-avatar img1 ctx2 haru-pos" role="img" aria-label="ハルちゃん"></div>
+          <span class="nl-char-name text-rose-800">ハルちゃん</span>
+          <span class="nl-char-mood">実践イメージ</span>
+        </div>
+        <div class="nl-chat-card nl-chat-card--haru nl-glass nl-hover-lift flex-1">
+          <p>わたしの仕事だと、「予約表を読んで→在庫を確認して→返信文案を作る」みたいに、<strong>手続きが続く仕事</strong>が多い。エージェント的な動きは、その<strong>自動で並べる力</strong>に近いイメージ。</p>
         </div>
       </div>
-      <ol class="space-y-3 text-slate-700 list-decimal list-inside">
+      <ol class="space-y-4 list-decimal list-inside text-base leading-relaxed pl-1" style="color:#333">
         <li><strong>あなたの依頼</strong>を読む（目的・制約・成果物）</li>
         <li><strong>次に使う道具</strong>を選ぶ（必要なら検索やファイル読み込み）</li>
         <li><strong>道具の結果</strong>を受け取り、まだ足りなければまた2へ</li>
         <li><strong>最終的な回答・ファイル・コード</strong>をまとめて返す</li>
       </ol>
-      <p class="text-sm text-slate-500 mt-4">※ 利用する製品（Claudeアプリ、Claude Code、APIなど）で、使える道具と安全制限が違う。</p>
-    </section>
-
-    <!-- ツールと拡張 -->
-    <section class="section-card" id="tools">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center">
-          <i data-lucide="puzzle" class="w-6 h-6 text-amber-700"></i>
-        </div>
-        <div>
-          <h2 class="text-2xl font-bold text-slate-800">ツールと「拡張」</h2>
-          <p class="text-slate-500">用語は最小限。覚えるのは役割だけ</p>
+      <p class="text-sm sl-muted mt-5 leading-relaxed">※ 利用する製品（Claudeアプリ、Claude Code、APIなど）で、使える道具と安全制限が違う。</p>
+      <div class="nl-takeaway">
+        <div class="nl-takeaway__grid">
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">ここだけ覚えればOK</span>
+            <p class="nl-takeaway__text">依頼を読む → 道具を選ぶ → 結果で迷ったら戻る → 最後にまとめる。</p>
+          </div>
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">一言まとめ</span>
+            <p class="nl-takeaway__text"><strong>一度で終わらない</strong>のが普通。</p>
+          </div>
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">次にやること</span>
+            <p class="nl-takeaway__text">ツール・スキル・コンピュータ操作の<strong>役割だけ</strong>見る。</p>
+          </div>
         </div>
       </div>
-      <div class="grid md:grid-cols-2 gap-4">
-        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+    </section>
+
+    <div class="sl-petal-divider" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <!-- ツールと拡張 -->
+    <section class="section-card nl-glass nl-hover-lift sl-reveal" id="tools">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
+        <div class="sl-icon-box sl-icon-box--soft">
+          <i data-lucide="puzzle" class="w-6 h-6" style="color:#d4a574"></i>
+        </div>
+        <div>
+          <h2 class="font-bold">ツールと「拡張」</h2>
+          <p class="sl-muted text-base mt-1">用語は最小限。覚えるのは役割だけ</p>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4 nl-animate-child">
+        <div class="p-4 rounded-xl nl-glass nl-hover-lift">
           <div class="flex items-center gap-2 mb-2">
             <i data-lucide="hammer" class="w-5 h-5 text-slate-600"></i>
             <span class="font-bold text-slate-800">ツール利用（Tool use）</span>
           </div>
-          <p class="text-sm text-slate-600">モデルが「どの道具を、どんな入力で使うか」を選び、あなたの環境（またはホスト）が実行する。エージェントの<strong>手と足</strong>。</p>
+          <p class="text-sm sm:text-base sl-muted leading-relaxed">モデルが「どの道具を、どんな入力で使うか」を選び、あなたの環境（またはホスト）が実行する。エージェントの<strong>手と足</strong>。</p>
         </div>
-        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+        <div class="p-4 rounded-xl nl-glass nl-hover-lift">
           <div class="flex items-center gap-2 mb-2">
             <i data-lucide="package" class="w-5 h-5 text-slate-600"></i>
             <span class="font-bold text-slate-800">エージェントスキル（例）</span>
           </div>
-          <p class="text-sm text-slate-600">特定の仕事向けに、手順・リソースを束ねた<strong>追加モジュール</strong>。必要なときだけ読み込むイメージ。</p>
+          <p class="text-sm sm:text-base sl-muted leading-relaxed">特定の仕事向けに、手順・リソースを束ねた<strong>追加モジュール</strong>。必要なときだけ読み込むイメージ。</p>
         </div>
-        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 md:col-span-2">
+        <div class="p-4 rounded-xl nl-glass nl-hover-lift md:col-span-2">
           <div class="flex items-center gap-2 mb-2">
             <i data-lucide="monitor" class="w-5 h-5 text-slate-600"></i>
             <span class="font-bold text-slate-800">コンピュータ操作（Computer use）</span>
           </div>
-          <p class="text-sm text-slate-600">画面を見てマウス・キーボード操作をするタイプの<strong>高度な道具</strong>。権限や隔離環境の設計が重要（公式ドキュメントの注意事項を確認）。</p>
+          <p class="text-sm sm:text-base sl-muted leading-relaxed">画面を見てマウス・キーボード操作をするタイプの<strong>高度な道具</strong>。権限や隔離環境の設計が重要（公式ドキュメントの注意事項を確認）。</p>
         </div>
       </div>
-      <div class="flex items-start gap-4 mt-6">
-        <div class="haru-avatar img0 emo-surprise sakura-pos" role="img" aria-label="さくら（驚き）"></div>
-        <div class="char-bubble bubble-sakura flex-1">
-          <p class="text-lg">
-            <span class="font-bold text-pink-800">さくら:</span><br>
-            つまり「頭のいい人」じゃなくて、<strong>道具を持って動ける人</strong>ってこと？ にゃるほど。
-          </p>
+      <div class="nl-chat-row mt-6">
+        <div class="nl-char-wrap">
+          <div class="haru-avatar img0 emo-surprise sakura-pos" role="img" aria-label="さくら"></div>
+          <span class="nl-char-name text-pink-700">さくら</span>
+          <span class="nl-char-mood">ひらめき</span>
+        </div>
+        <div class="nl-chat-card nl-chat-card--sakura nl-glass nl-hover-lift flex-1">
+          <p>つまり「頭のいい人」じゃなくて、<strong>道具を持って動ける人</strong>ってこと？ にゃるほど。</p>
+        </div>
+      </div>
+      <div class="nl-takeaway">
+        <div class="nl-takeaway__grid">
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">ここだけ覚えればOK</span>
+            <p class="nl-takeaway__text">ツール＝実行、スキル＝手順の束、PC操作＝強いが要注意。</p>
+          </div>
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">一言まとめ</span>
+            <p class="nl-takeaway__text"><strong>足すほど手が増える</strong>、と考える。</p>
+          </div>
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">次にやること</span>
+            <p class="nl-takeaway__text">ふつうのチャットと<strong>表で比較</strong>する。</p>
+          </div>
         </div>
       </div>
     </section>
 
+    <div class="sl-petal-divider" aria-hidden="true"><span></span><span></span><span></span></div>
+
     <!-- 比較 -->
-    <section class="section-card" id="compare">
+    <section class="section-card nl-glass nl-hover-lift sl-reveal" id="compare">
       <div class="flex items-center gap-3 mb-6">
-        <i data-lucide="git-compare" class="w-8 h-8 text-slate-700"></i>
-        <h2 class="text-2xl font-bold text-slate-800">従来のチャットとの違い</h2>
+        <div class="sl-icon-box sl-icon-box--soft">
+          <i data-lucide="git-compare" class="w-7 h-7" style="color:#F28CA3"></i>
+        </div>
+        <h2 class="font-bold">従来のチャットとの違い</h2>
       </div>
-      <div class="overflow-x-auto">
-        <table class="min-w-full text-left border-collapse text-sm">
+      <div class="nl-table-wrap nl-glass">
+        <table class="min-w-full text-left border-collapse w-full">
           <thead>
-            <tr class="bg-slate-100">
-              <th class="p-3 border border-slate-200">くらべる軸</th>
-              <th class="p-3 border border-slate-200">ふつうの1回チャット</th>
-              <th class="p-3 border border-slate-200">エージェント的な動き</th>
+            <tr class="bg-slate-100/80">
+              <th class="border border-slate-200/80 font-semibold text-slate-800">くらべる軸</th>
+              <th class="border border-slate-200/80 font-semibold text-slate-800">ふつうの1回チャット</th>
+              <th class="border border-slate-200/80 font-semibold text-slate-800">エージェント的な動き</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td class="p-3 border border-slate-200 font-medium">情報の取り方</td>
-              <td class="p-3 border border-slate-200 text-slate-600">主に学習した知識＋あなたの入力</td>
-              <td class="p-3 border border-slate-200 text-slate-800">必要に応じて<strong>外の道具</strong>で取得・操作</td>
+              <td class="border border-slate-200/80 font-medium text-slate-800">情報の取り方</td>
+              <td class="border border-slate-200/80 text-slate-600">主に学習した知識＋あなたの入力</td>
+              <td class="border border-slate-200/80 text-slate-800">必要に応じて<strong>外の道具</strong>で取得・操作</td>
             </tr>
-            <tr class="bg-slate-50">
-              <td class="p-3 border border-slate-200 font-medium">長さ</td>
-              <td class="p-3 border border-slate-200 text-slate-600">1ターンで完結させがち</td>
-              <td class="p-3 border border-slate-200 text-slate-800"><strong>複数ターン</strong>で目的まで進む</td>
+            <tr class="bg-slate-50/60">
+              <td class="border border-slate-200/80 font-medium text-slate-800">長さ</td>
+              <td class="border border-slate-200/80 text-slate-600">1ターンで完結させがち</td>
+              <td class="border border-slate-200/80 text-slate-800"><strong>複数ターン</strong>で目的まで進む</td>
             </tr>
             <tr>
-              <td class="p-3 border border-slate-200 font-medium">向いている仕事</td>
-              <td class="p-3 border border-slate-200 text-slate-600">文章の下書き、アイデア出し</td>
-              <td class="p-3 border border-slate-200 text-slate-800">調査・集計・コード・繰り返し作業の自動化</td>
+              <td class="border border-slate-200/80 font-medium text-slate-800">向いている仕事</td>
+              <td class="border border-slate-200/80 text-slate-600">文章の下書き、アイデア出し</td>
+              <td class="border border-slate-200/80 text-slate-800">調査・集計・コード・繰り返し作業の自動化</td>
             </tr>
           </tbody>
         </table>
       </div>
-    </section>
-
-    <!-- ビジネス -->
-    <section class="section-card" id="business">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-12 h-12 bg-rose-100 rounded-xl flex items-center justify-center">
-          <i data-lucide="briefcase" class="w-6 h-6 text-rose-600"></i>
-        </div>
-        <div>
-          <h2 class="text-2xl font-bold text-slate-800">自分のビジネスでは</h2>
-          <p class="text-slate-500">レンタル・物販・YouTube・バイブコーディングのイメージで</p>
+      <div class="nl-takeaway">
+        <div class="nl-takeaway__grid">
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">ここだけ覚えればOK</span>
+            <p class="nl-takeaway__text"><strong>外を触れるか</strong>と<strong>何度も進むか</strong>が違いの中心。</p>
+          </div>
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">一言まとめ</span>
+            <p class="nl-takeaway__text">用途で<strong>使い分け</strong>でOK。</p>
+          </div>
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">次にやること</span>
+            <p class="nl-takeaway__text">自分の仕事を<strong>具体例</strong>に当てはめる。</p>
+          </div>
         </div>
       </div>
-      <ul class="space-y-3">
-        <li class="flex gap-2">
-          <i data-lucide="check-circle" class="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5"></i>
+    </section>
+
+    <div class="sl-petal-divider" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <!-- ビジネス -->
+    <section class="section-card nl-glass nl-hover-lift sl-reveal" id="business">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
+        <div class="sl-icon-box sl-icon-box--accent">
+          <i data-lucide="briefcase" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h2 class="font-bold">自分のビジネスでは</h2>
+          <p class="sl-muted text-base mt-1">レンタル・物販・YouTube・バイブコーディングのイメージで</p>
+        </div>
+      </div>
+      <ul class="space-y-4 text-base leading-relaxed">
+        <li class="flex gap-3 items-start">
+          <i data-lucide="check-circle" class="w-6 h-6 flex-shrink-0 mt-0.5" style="color:#7bc9a8"></i>
           <span><strong>レンタルスペース</strong>：予約・競合・地域イベントを調べ、価格案や告知文案まで<strong>一連の下調べ付き</strong>で出してもらう。</span>
         </li>
-        <li class="flex gap-2">
-          <i data-lucide="check-circle" class="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5"></i>
+        <li class="flex gap-3 items-start">
+          <i data-lucide="check-circle" class="w-6 h-6 flex-shrink-0 mt-0.5" style="color:#7bc9a8"></i>
           <span><strong>物販・せどり</strong>：仕入れ候補の比較表作成、在庫メモの整理、定型の問い合わせ返信のたたき台（<strong>道具付きの方が再現しやすい</strong>）。</span>
         </li>
-        <li class="flex gap-2">
-          <i data-lucide="check-circle" class="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5"></i>
+        <li class="flex gap-3 items-start">
+          <i data-lucide="check-circle" class="w-6 h-6 flex-shrink-0 mt-0.5" style="color:#7bc9a8"></i>
           <span><strong>YouTube</strong>：台本のたたき→資料調べ→タイトル案、を<strong>分割して進める</strong>指示にするとブレにくい。</span>
         </li>
-        <li class="flex gap-2">
-          <i data-lucide="check-circle" class="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5"></i>
+        <li class="flex gap-3 items-start">
+          <i data-lucide="check-circle" class="w-6 h-6 flex-shrink-0 mt-0.5" style="color:#7bc9a8"></i>
           <span><strong>バイブコーディング</strong>：ファイル編集・コマンド実行ができる環境（例：Claude Code）では、エージェント的な動きがそのまま<strong>実装の手</strong>になる。</span>
         </li>
       </ul>
-      <div class="mt-6 p-4 bg-amber-50 rounded-xl border border-amber-100">
-        <div class="flex items-center gap-2 font-bold text-amber-900 mb-2">
-          <i data-lucide="list-checks" class="w-5 h-5"></i>
+      <div class="mt-6 p-4 nl-glass nl-hover-lift" style="border:1px solid rgba(242,140,163,0.28)">
+        <div class="flex items-center gap-2 font-bold mb-3 text-lg" style="color:#5c2d3a">
+          <i data-lucide="list-checks" class="w-6 h-6" style="color:#F28CA3"></i>
           次の一歩（今日試すなら）
         </div>
-        <ol class="list-decimal list-inside text-slate-700 space-y-1 text-sm">
+        <ol class="list-decimal list-inside space-y-2 text-base leading-relaxed" style="color:#333">
           <li>やりたい仕事を<strong>「最終成果物」＋「使ってよい情報源」</strong>で一文にする。</li>
           <li>利用中のClaude製品で、<strong>どの道具が使えるか</strong>ヘルプを一度だけ確認する。</li>
           <li><strong>3ステップまで</strong>に分けて依頼し、途中結果を見てから続きを頼む。</li>
         </ol>
       </div>
+      <div class="nl-takeaway">
+        <div class="nl-takeaway__grid">
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">ここだけ覚えればOK</span>
+            <p class="nl-takeaway__text">仕事を<strong>連続した手順</strong>として書くと相性がいい。</p>
+          </div>
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">一言まとめ</span>
+            <p class="nl-takeaway__text">今日は<strong>1業務だけ</strong>3ステップ依頼。</p>
+          </div>
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">次にやること</span>
+            <p class="nl-takeaway__text">最後の会話で<strong>腹落ち</strong>させて終わる。</p>
+          </div>
+        </div>
+      </div>
     </section>
+
+    <div class="sl-petal-divider" aria-hidden="true"><span></span><span></span><span></span></div>
 
     <!-- まとめ会話 -->
-    <section class="section-card" id="summary">
-      <h2 class="text-2xl font-bold text-slate-800 mb-6">まとめ（30秒版）</h2>
-      <div class="flex items-start gap-4 mb-6">
-        <div class="haru-avatar img1 ctx1 mirai-pos" role="img" aria-label="みらいちゃん"></div>
-        <div class="char-bubble bubble-mirai flex-1">
-          <p class="text-lg">
-            <span class="font-bold text-cyan-800">みらいちゃん:</span><br>
-            Claudeのエージェント機能と言われるものの中心は、<strong>ツールで外とつなぎ、複数ステップで目的まで進む</strong>こと。スキルやコンピュータ操作は、その延長の「強い道具」だよ。
-          </p>
+    <section class="section-card nl-glass nl-hover-lift sl-reveal" id="summary">
+      <h2 class="font-bold mb-6 text-xl sm:text-2xl">まとめ（30秒版）</h2>
+      <div class="nl-chat-row">
+        <div class="nl-char-wrap">
+          <div class="haru-avatar img1 ctx1 mirai-pos" role="img" aria-label="みらいちゃん"></div>
+          <span class="nl-char-name text-cyan-800">みらいちゃん</span>
+          <span class="nl-char-mood">総括</span>
+        </div>
+        <div class="nl-chat-card nl-chat-card--mirai nl-glass nl-hover-lift flex-1">
+          <p>Claudeのエージェント機能と言われるものの中心は、<strong>ツールで外とつなぎ、複数ステップで目的まで進む</strong>こと。スキルやコンピュータ操作は、その延長の「強い道具」だよ。</p>
         </div>
       </div>
-      <div class="flex items-start gap-4 mb-6">
-        <div class="haru-avatar img0 emo-happy sakura-pos" role="img" aria-label="さくら"></div>
-        <div class="char-bubble bubble-sakura flex-1">
-          <p class="text-lg">
-            <span class="font-bold text-pink-800">さくら:</span><br>
-            「1回で答えを急がなくていいんだ」。難しい単語より、そのイメージが一番助かったにゃ。
-          </p>
+      <div class="nl-chat-row">
+        <div class="nl-char-wrap">
+          <div class="haru-avatar img0 emo-happy sakura-pos" role="img" aria-label="さくら"></div>
+          <span class="nl-char-name text-pink-700">さくら</span>
+          <span class="nl-char-mood">スッキリ</span>
+        </div>
+        <div class="nl-chat-card nl-chat-card--sakura nl-glass nl-hover-lift flex-1">
+          <p>「1回で答えを急がなくていいんだ」。難しい単語より、そのイメージが一番助かったにゃ。</p>
         </div>
       </div>
-      <div class="flex items-start gap-4">
-        <div class="haru-avatar img1 ctx4 haru-pos" role="img" aria-label="ハルちゃん"></div>
-        <div class="char-bubble bubble-haru flex-1">
-          <p class="text-lg">
-            <span class="font-bold text-rose-800">ハルちゃん:</span><br>
-            わたしは明日、<strong>いちばん時間を取ってる定型作業を1つだけ</strong>挙げて、それを「3ステップの依頼」にして試す。うまくいったら店の次の仕組みに載せよう。
-          </p>
+      <div class="nl-chat-row">
+        <div class="nl-char-wrap">
+          <div class="haru-avatar img1 ctx4 haru-pos" role="img" aria-label="ハルちゃん"></div>
+          <span class="nl-char-name text-rose-800">ハルちゃん</span>
+          <span class="nl-char-mood">やる気</span>
+        </div>
+        <div class="nl-chat-card nl-chat-card--haru nl-glass nl-hover-lift flex-1">
+          <p>わたしは明日、<strong>いちばん時間を取ってる定型作業を1つだけ</strong>挙げて、それを「3ステップの依頼」にして試す。うまくいったら店の次の仕組みに載せよう。</p>
+        </div>
+      </div>
+      <div class="nl-takeaway mt-2">
+        <div class="nl-takeaway__grid">
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">ここだけ覚えればOK</span>
+            <p class="nl-takeaway__text"><strong>ツール × 複数ステップ</strong>が心。あとは用途に足す。</p>
+          </div>
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">一言まとめ</span>
+            <p class="nl-takeaway__text">急がず、<strong>手順で頼む</strong>と最強に使いやすい。</p>
+          </div>
+          <div class="nl-takeaway__block">
+            <span class="nl-takeaway__label">次にやること</span>
+            <p class="nl-takeaway__text">ハルちゃんと同じく、<strong>定型1つを3ステップ</strong>で試す。</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <p class="text-center text-xs text-slate-400 pb-8">
+  </main>
+
+  <footer class="sl-footer">
+    <p class="sl-muted">
       内容は一般向けの整理です。料金・利用制限・ベータ機能は公式サイト・ドキュメントを参照してください。
     </p>
-  </main>
-  <script>lucide.createIcons();</script>
+  </footer>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var nodes = document.querySelectorAll('.sl-reveal');
+      if (!nodes.length) return;
+      if (!('IntersectionObserver' in window)) {
+        nodes.forEach(function (el) { el.classList.add('sl-reveal--in'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            e.target.classList.add('sl-reveal--in');
+            io.unobserve(e.target);
+          }
+        });
+      }, { rootMargin: '0px 0px -5% 0px', threshold: 0.07 });
+      nodes.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
 </body>
 </html>
